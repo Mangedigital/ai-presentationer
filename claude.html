@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hur maskiner lärde sig att skapa</title>
+<style>
+:root{--bg:#EEF1F4;--ink:#101B33;--mut:#566177;--ac:#3347F0;--on:#fff;--hi:#FFC93C;--pn:#fff;--ln:#CBD3DD}
+@media(prefers-color-scheme:dark){:root{--bg:#0F1730;--ink:#EAEFF8;--mut:#9AA6BD;--ac:#8FA0FF;--on:#0F1730;--pn:#18224A;--ln:#2C3866}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+section{position:absolute;inset:0 0 56px;padding:clamp(20px,5vw,60px);overflow-y:auto;display:none}
+section.on{display:block;animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateX(24px)}}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style",Palatino,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;margin:0 0 .45em}
+h1{font-size:clamp(2.4rem,6vw,4.6rem);max-width:15em}h2{font-size:clamp(1.9rem,4vw,3rem)}h3{font-size:1.5rem}
+.lead{max-width:58ch;color:var(--mut);margin:0 0 22px}.mut{color:var(--mut);font-size:.92rem}
+.panel{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:18px 20px;max-width:50rem}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--pn);border:1px solid var(--ln);border-radius:999px;padding:6px 14px;margin:0 6px 8px 0}
+button:hover{border-color:var(--ac)}button.sel{background:var(--ac);color:var(--on);border-color:var(--ac)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.gen{font:clamp(1.3rem,2.8vw,2rem)/1.3 Georgia,serif;min-height:4em}
+.cur::after{content:"▍";color:var(--ac);animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+#cand button{min-width:9rem;text-align:left;border-radius:6px}
+.tok{display:inline-block;text-align:center;margin:0 4px 10px 0;padding:4px 8px;border-radius:6px;font-size:1.25rem}.tok small{display:block;font-size:.72rem;color:var(--mut)}
+.bar{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;border-top:1px solid var(--ln);background:var(--bg)}
+.bar button{margin:0}.dots{flex:1;display:flex;gap:6px;justify-content:center}
+.dot{padding:0;width:30px;height:8px;border-radius:4px}
+svg text{fill:var(--mut);font:12px ui-sans-serif,system-ui}svg .gl{stroke:var(--ln)}
+svg circle{fill:var(--ac);cursor:pointer;stroke:var(--bg);stroke-width:3}svg circle.on{fill:var(--hi);stroke:var(--ink)}
+canvas{width:100%;max-width:480px;border-radius:6px;display:block;margin-bottom:12px}
+input[type=range]{width:100%;max-width:480px;accent-color:var(--ac)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<section data-t="Start">
+<h1>Hur maskiner lärde sig att skapa</h1>
+<p class="lead">Generativ AI från Turings fråga 1950 till AI-agenter idag, med sex saker du kan klicka på själv. Bläddra med pilarna.</p>
+<div class="panel">
+<div class="gen cur" id="g0"></div>
+<p class="mut">Skrivet just nu av en språkmodell på 20 rader kod. Den har bara läst det här bildspelets egna meningar. <button id="g0b">Skriv en ny</button></p>
+</div>
+</section>
+
+<section data-t="Tidslinje">
+<h2>Sju decennier, tre idéer</h2>
+<p class="lead">Regler, sedan statistik och neurala nätverk, sedan transformern som gjorde skalning möjlig. Klicka dig fram.</p>
+<div id="tl"></div>
+<div class="panel" id="tld" style="min-height:9.5rem"></div>
+</section>
+
+<section data-t="Generera">
+<h2>Att generera är att välja nästa ord</h2>
+<p class="lead">Välj hur många ord modellen minns och klicka fram en mening. Procenten är sannolikheten för varje ord just nu.</p>
+<div id="ord"></div>
+<div class="panel" style="margin-bottom:12px"><div class="gen" id="g1" style="min-height:3.2em"></div></div>
+<div id="cand"></div>
+<p><button id="rs">Börja om</button><button id="au">Låt modellen skriva klart</button></p>
+<p class="mut" id="nt"></p>
+</section>
+
+<section data-t="Skala">
+<h2>Större, och sedan smartare</h2>
+<p class="lead">Modellernas storlek mätt i parametrar, på logaritmisk skala. Klicka på en punkt.</p>
+<div class="panel" style="padding:10px"><svg id="sc" viewBox="0 0 720 300" width="100%" role="img" aria-label="Modellstorlek 2018 till 2022"></svg></div>
+<div class="panel" id="scd" style="margin-top:12px;min-height:5rem"></div>
+</section>
+
+<section data-t="Uppmärksamhet">
+<h2>Mening kommer av sammanhang</h2>
+<p class="lead">Vad syftar ”den” på? Byt sista ordet och se hur transformerns uppmärksamhet flyttar sig.</p>
+<div id="ab"></div>
+<div class="panel" id="at"></div>
+<p class="mut" style="max-width:58ch">Värdena är handgjorda för att illustrera. Riktiga modeller räknar ut sådant här i många lager och huvuden parallellt.</p>
+</section>
+
+<section data-t="Bilder">
+<h2>Bilder som växer ur brus</h2>
+<p class="lead">Diffusionsmodeller börjar i ren statik och tar bort lite brus i taget. Dra reglaget eller låt modellen skapa.</p>
+<canvas id="cv" width="480" height="300"></canvas>
+<input type="range" id="df" min="0" max="20" value="20" aria-label="Brusnivå">
+<p class="mut" id="dt"></p>
+<button id="dg">Låt modellen skapa</button>
+</section>
+
+<section data-t="Idag">
+<h2>Receptet idag</h2>
+<div id="tb"></div>
+<div class="panel" id="tbd" style="min-height:7rem;margin-bottom:16px"></div>
+<p class="lead"><b>Fortfarande olöst:</b> modeller kan säga fel med full tillförsikt, träningen kräver enorma mängder energi, upphovsrätten är ouppklarad och det är svårt att mäta vad en modell egentligen kan.</p>
+<h3>Samma princip hela vägen: gissa, jämför, rätta, i större skala.</h3>
+</section>
+
+<div class="bar"><button id="pv" aria-label="Föregående">←</button><div class="dots" id="dots"></div><span class="mut" id="cnt"></span><button id="nx" aria-label="Nästa">→</button></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* navigering */
+const S=$$('section');let cur=0;
+S.forEach((s,j)=>{const d=document.createElement('button');d.className='dot';d.title=s.dataset.t;d.setAttribute('aria-label',s.dataset.t);d.onclick=()=>go(j);$('#dots').append(d)});
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,j)=>s.classList.toggle('on',j==cur));$$('.dot').forEach((d,j)=>d.classList.toggle('sel',j==cur));$('#cnt').textContent=(cur+1)+' / '+S.length;history.replaceState(null,'','#'+(cur+1))}
+$('#pv').onclick=()=>go(cur-1);$('#nx').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName))return;if(e.key=='ArrowRight'||e.key=='PageDown')go(cur+1);if(e.key=='ArrowLeft'||e.key=='PageUp')go(cur-1)});
+
+/* minimal språkmodell: n-gram över bildspelets egen text */
+const W=`Generativ AI lär sig mönster i enorma mängder text och skapar sedan ny text. En språkmodell gissar nästa ord och upprepar det om och om igen. De första modellerna räknade bara hur ofta ett ord följer på ett annat. Senare modeller lär sig att ord får sin mening av sammanhanget. Transformern gjorde det möjligt att läsa hela texten på en gång. Större modeller med mer data lärde sig fler färdigheter än någon väntat. Modellen lär sig att skriva text, översätta text och skapa bilder. Bildmodeller börjar med brus och tar bort brus steg för steg. Modellen gissar nästa ord och texten blir ny varje gång. Mer data och större modeller ger bättre text. Texten får mening av sammanhanget och sammanhanget ger nästa ord.`.split(/\s+/);
+const ST=W.filter(w=>/^[A-ZÅÄÖ]/.test(w)),MC={};
+function M(k){if(MC[k])return MC[k];const m={};for(let i=k;i<W.length;i++)(m[k?W.slice(i-k,i).join(' '):'']??=[]).push(W[i]);return MC[k]=m}
+function pool(n,o){if(!o.length)return ST;const k=Math.min(n,o.length);return M(k)[k?o.slice(-k).join(' '):'']||ST}
+const pick=a=>a[Math.random()*a.length|0];
+function auto(n,o=[]){o=[...o];while(o.length<26){o.push(pick(pool(n,o)));if(/\.$/.test(o.at(-1))&&o.length>6)break}return o}
+function type(el,words){clearInterval(el._t);if(calm){el.textContent=words.join(' ');return}el.textContent='';let i=0;el._t=setInterval(()=>{el.textContent+=(i?' ':'')+words[i++];if(i>=words.length)clearInterval(el._t)},90)}
+const g0=()=>type($('#g0'),auto(2));$('#g0b').onclick=g0;g0();
+
+/* tidslinje */
+const TL=[
+['1950','Kan maskiner tänka?','Alan Turing föreslår ett test: kan en människa avgöra om hon pratar med en maskin? Frågan sätter agendan för hela fältet.'],
+['1966','ELIZA','Joseph Weizenbaums program låtsas vara terapeut med enkla textregler. Folk anförtrodde sig åt den ändå, ett tidigt tecken på hur lätt vi tillskriver maskiner förståelse.'],
+['1997','LSTM','Nätverk får ett slags korttidsminne och kan följa en sekvens. Länge standard för språk och tal, men de läser ett ord i taget och är långsamma att träna.'],
+['2013','Ord blir tal','word2vec placerar ord i ett rum där betydelse blir avstånd. Det berömda exemplet: kung − man + kvinna hamnar nära drottning.'],
+['2014','GAN','Ian Goodfellow låter två nätverk tävla, en förfalskare och en detektiv. Resultatet blir de första övertygande genererade ansiktena.'],
+['2017','Transformern','Google-forskare publicerar ”Attention Is All You Need”. Modellen läser alla ord samtidigt och väger vilka som hör ihop. Nästan allt som följer bygger på den.'],
+['2018','GPT-1 och BERT','Förträna en modell på ofantligt mycket text och anpassa den sedan till en uppgift. Receptet som alla följer efter.'],
+['2020','GPT-3 och skalningslagarna','175 miljarder parametrar. Forskare visar att kvaliteten ökar förutsägbart med mer data och beräkning, och nya färdigheter dyker upp, som att lära sig av några exempel i prompten.'],
+['Aug 2022','Diffusion','DALL·E 2, Midjourney och öppna Stable Diffusion låter vem som helst beskriva en bild med ord. Tekniken börjar i brus och rensar steg för steg.'],
+['Nov 2022','ChatGPT','Samma sorts modell, finjusterad med mänsklig feedback och med ett chattfönster. Över 100 miljoner användare på ungefär två månader.'],
+['2023','GPT-4, Llama, Claude','Modeller som också ser bilder, och öppna modeller som vem som helst kan köra själv. Konkurrensen exploderar.'],
+['2024','Modeller som tänker','OpenAI o1 resonerar i flera steg innan den svarar. Mer beräkning vid svarstillfället blir en ny riktning vid sidan av större träning.'],
+['2025–26','Agenter','Modeller skriver och kör kod, använder verktyg och driver längre uppgifter själva. DeepSeek-R1 visade i januari 2025 att resonerande modeller även kan tränas öppet och billigare.']];
+$('#tl').innerHTML=TL.map((e,i)=>`<button data-i="${i}">${e[0]}</button>`).join('');
+function tl(i){$$('#tl button').forEach((b,j)=>b.classList.toggle('sel',j==i));$('#tld').innerHTML=`<h3>${TL[i][1]}</h3><p>${TL[i][2]}</p>`}
+$('#tl').onclick=e=>e.target.dataset.i&&tl(+e.target.dataset.i);tl(0);
+
+/* generator */
+let N=1,O=[];
+$('#ord').innerHTML=['Inget minne','1 ord','2 ord','3 ord'].map((t,n)=>`<button data-n="${n}">${t}</button>`).join('');
+const NT=['Utan minne blir det ordsallad: varje ord väljs oberoende av det förra.','Grammatiken börjar skymta, men meningen tappar tråden efter ett par ord.','Två ords minne ger fraser som låter rätt. Den som läser mycket text kan citera sig själv.',''];
+function rg(){$$('#ord button').forEach(b=>b.classList.toggle('sel',+b.dataset.n==N));$('#g1').textContent=O.join(' ')||'Klicka på ett ord nedan för att börja.';
+const p=pool(N,O),c={};p.forEach(w=>c[w]=(c[w]||0)+1);const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6);
+$('#cand').innerHTML=/\.$/.test(O.at(-1)||'')&&O.length>6?'':top.map(([w,k])=>{const q=Math.round(100*k/p.length);return`<button data-w="${w}" style="background:linear-gradient(90deg,var(--hi) ${q}%,var(--pn) ${q}%)"><b>${q}%</b> ${w}</button>`}).join('');
+$('#nt').textContent=top.length==1&&N>=2&&O.length>=N?'Bara ett val: modellen citerar texten i stället för att skapa. Med så lite text blir långt minne ren kopiering, och därför behövs miljarder ord.':NT[N]}
+$('#ord').onclick=e=>{if(e.target.dataset.n){N=+e.target.dataset.n;O=[];rg()}};
+$('#cand').onclick=e=>{const b=e.target.closest('button');if(b){O.push(b.dataset.w);rg()}};
+$('#rs').onclick=()=>{O=[];rg()};$('#au').onclick=()=>{O=auto(N,O);rg()};rg();
+
+/* skala */
+const SC=[[2018,.117,'GPT-1','117 miljoner parametrar. Visade att förträning på mycket text fungerar.'],[2019,1.5,'GPT-2','1,5 miljarder. OpenAI släppte den stegvis av oro för missbruk.'],[2020,175,'GPT-3','175 miljarder, cirka 1 500 gånger större än GPT-1 på två år. Lärde sig nya uppgifter av exempel i prompten.'],[2021,530,'Megatron-Turing','530 miljarder. Microsofts och Nvidias jätte.'],[2022,540,'PaLM','540 miljarder. Googles modell, toppen på storlekskurvan.'],[2022.45,70,'Chinchilla','Bara 70 miljarder, men tränad på ungefär fyra gånger mer data än Gopher (280 miljarder) och den slog den. Lärdomen: data väger lika tungt som storlek.']];
+const X=y=>70+(y-2018)/4.7*600,Y=p=>270-(Math.log10(p)+1)/4*240;
+$('#sc').innerHTML=[.1,1,10,100,1000].map(p=>`<line class="gl" x1="60" x2="700" y1="${Y(p)}" y2="${Y(p)}"/><text x="52" y="${Y(p)+4}" text-anchor="end">${p>=1?p:'0,1'} mdr</text>`).join('')+[2018,2019,2020,2021,2022].map(y=>`<text x="${X(y)}" y="292" text-anchor="middle">${y}</text>`).join('')+SC.map((d,i)=>`<circle cx="${X(d[0])}" cy="${Y(d[1])}" r="9" tabindex="0" data-i="${i}" role="button" aria-label="${d[2]}"/><text x="${X(d[0])+14}" y="${Y(d[1])+4}">${d[2]}</text>`).join('');
+function sc(i){$$('#sc circle').forEach((c,j)=>c.classList.toggle('on',j==i));$('#scd').innerHTML=`<h3>${SC[i][2]}</h3><p>${SC[i][3]}</p>`}
+$('#sc').onclick=e=>e.target.dataset.i&&sc(+e.target.dataset.i);
+$('#sc').onkeydown=e=>e.key=='Enter'&&e.target.dataset.i&&sc(+e.target.dataset.i);sc(2);
+
+/* uppmärksamhet */
+const AW={hungrig:[.55,.06,.18,.02,.04,.15],'rädd':[.16,.06,.56,.02,.04,.16]};let AE='hungrig';
+$('#ab').innerHTML=Object.keys(AW).map(k=>`<button data-k="${k}">…den var ${k}</button>`).join('');
+function at(){$$('#ab button').forEach(b=>b.classList.toggle('sel',b.dataset.k==AE));const t=['Katten','jagade','musen','eftersom','var',AE],w=AW[AE];
+$('#at').innerHTML=['Katten','jagade','musen','eftersom'].map((s,i)=>tk(s,w[i])).join('')+`<span class="tok" style="outline:2px solid var(--ac)">den<small>frågar</small></span>`+tk('var',w[4])+tk(AE,w[5])}
+const tk=(s,w)=>`<span class="tok" style="background:color-mix(in srgb,var(--hi) ${Math.round(w*100)}%,transparent)">${s}<small>${Math.round(w*100)}%</small></span>`;
+$('#ab').onclick=e=>{if(e.target.dataset.k){AE=e.target.dataset.k;at()}};at();
+
+/* diffusion */
+const cv=$('#cv'),x=cv.getContext('2d'),CW=480,CH=300;
+let g=x.createLinearGradient(0,0,0,CH);g.addColorStop(0,'#2a3bd8');g.addColorStop(.6,'#ff9a5c');g.addColorStop(1,'#ffd27a');x.fillStyle=g;x.fillRect(0,0,CW,CH);
+x.fillStyle='#fff3c4';x.beginPath();x.arc(340,150,38,0,7);x.fill();
+const poly=(c,p)=>{x.fillStyle=c;x.beginPath();p.forEach((q,i)=>x[i?'lineTo':'moveTo'](q[0],q[1]));x.fill()};
+poly('#1b2447',[[0,300],[0,220],[90,150],[170,225],[250,170],[360,240],[480,190],[480,300]]);poly('#0c1330',[[0,300],[0,262],[120,232],[260,266],[400,240],[480,262],[480,300]]);
+const base=x.getImageData(0,0,CW,CH).data,nz=new Uint8ClampedArray(base.length).map(()=>Math.random()*256);
+function df(v){const t=v/20,a=Math.sqrt(1-t),b=Math.sqrt(t),im=x.createImageData(CW,CH),d=im.data;for(let i=0;i<d.length;i+=4){d[i]=a*base[i]+b*nz[i];d[i+1]=a*base[i+1]+b*nz[i+1];d[i+2]=a*base[i+2]+b*nz[i+2];d[i+3]=255}x.putImageData(im,0,0);$('#df').value=v;$('#dt').textContent=`Steg ${20-v} av 20. Modellen gissar vilket brus som ligger över bilden och drar bort en bit av det.`}
+$('#df').oninput=e=>df(+e.target.value);
+$('#dg').onclick=()=>{let v=20;df(v);const iv=setInterval(()=>{df(--v);if(v<=0)clearInterval(iv)},calm?10:220)};df(20);
+
+/* idag */
+const TB=[['1. Förträna','Modellen läser en stor del av internet, böcker och kod och övar på en enda sak: gissa nästa ord. Det ger bred kunskap men inga goda sätt.'],['2. Finjustera','Exempel och mänsklig feedback lär modellen att följa instruktioner och föra ett samtal. Det steget gjorde chattbotar användbara för alla.'],['3. Resonera och agera','Modeller får tänka i flera steg, köra kod och använda verktyg. Tyngdpunkten flyttas från att svara till att utföra uppgifter.']];
+$('#tb').innerHTML=TB.map((e,i)=>`<button data-i="${i}">${e[0]}</button>`).join('');
+function tb(i){$$('#tb button').forEach((b,j)=>b.classList.toggle('sel',j==i));$('#tbd').innerHTML=`<p>${TB[i][1]}</p>`}
+$('#tb').onclick=e=>e.target.dataset.i&&tb(+e.target.dataset.i);tb(0);
+
+go((+location.hash.slice(1)||1)-1);
+</script>
+</body>
+</html>

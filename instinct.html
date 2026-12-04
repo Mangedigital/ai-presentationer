@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generativ AI: historien från Shannon till idag</title>
+<style>.gai{--bg:#0d1020;--panel:#171b33;--ink:#eef0ff;--mut:#9aa1c7;--a:#7c9cff;--b:#ff7ccf;--c:#5df0c0;--d:#ffd166;--line:#2a3057}
+.gai *{box-sizing:border-box}
+.gai{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;position:relative;height:700px;overflow:hidden;border-radius:16px}
+.gai:before{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 15% 0%,#22295a55,transparent),radial-gradient(800px 500px at 100% 100%,#4a1d4a44,transparent);pointer-events:none}
+.gai .slide{position:absolute;inset:0 0 52px 0;padding:4vh 6vw;overflow-y:auto;opacity:0;visibility:hidden;transform:translateX(40px);transition:.45s}
+.gai .slide.on{opacity:1;visibility:visible;transform:none}
+.gai .slide.past{transform:translateX(-40px)}
+.gai .wrap{max-width:1050px;margin:0 auto}
+.gai h1{font-size:clamp(2.2rem,6vw,4.6rem);line-height:1.02;margin:.2em 0;letter-spacing:-.03em}
+.gai h2{font-size:clamp(1.6rem,3.6vw,2.6rem);margin:.1em 0 .3em;letter-spacing:-.02em}
+.gai .grad{background:linear-gradient(90deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gai .tag{display:inline-block;font:600 .75rem/1 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--c);margin-bottom:.6em}
+.gai p,.gai li{color:#cfd3f5;line-height:1.55;font-size:clamp(1rem,1.7vw,1.2rem)}
+.gai .mut{color:var(--mut)}
+.gai .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:16px}
+.gai .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.gai .card h3{margin:.1em 0 .4em;font-size:1.1rem}
+.gai .card p{font-size:1rem;margin:.3em 0}
+.gai button,.gai select{font:inherit;background:#232950;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+.gai button:hover{border-color:var(--a)}
+.gai button.pri{background:var(--a);color:#0d1020;font-weight:700;border:0}
+.gai button.act{background:var(--b);color:#0d1020;border:0;font-weight:700}
+.gai input[type=range]{width:100%;accent-color:var(--b)}
+.gai .out{background:#0a0d1c;border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:90px;font-size:1.05rem;line-height:1.5;color:#e7e9ff}
+.gai .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.gai .note{font-size:.85rem;color:var(--mut);margin-top:8px}
+.gai .big{font-size:clamp(2.4rem,7vw,5rem);font-weight:800;letter-spacing:-.03em}
+.gai .pill{display:inline-block;padding:3px 10px;border-radius:99px;border:1px solid var(--line);font-size:.8rem;color:var(--mut);margin-right:6px}
+.gai #bar{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#0a0d1ccc;backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:10}
+.gai #prog{flex:1;height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.gai #prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:.4s}
+.gai #ct{font:.8rem ui-monospace,monospace;color:var(--mut);min-width:54px;text-align:center}
+.gai .eliza{height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.gai .msg{padding:7px 12px;border-radius:12px;max-width:85%;font-size:1rem}
+.gai .msg.u{align-self:flex-end;background:#2e3a80}
+.gai .msg.e{align-self:flex-start;background:#222850}
+.gai .bars .b{display:grid;grid-template-columns:100px 1fr 54px;gap:8px;align-items:center;margin:5px 0;font-size:.95rem}
+.gai .bars .t{height:16px;background:#0a0d1c;border-radius:8px;overflow:hidden}
+.gai .bars .t i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));width:0;transition:width .3s}
+.gai .tok{display:inline-block;margin:4px 3px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#1d2247;cursor:pointer;font-size:1.05rem;transition:.2s}
+.gai .tok.sel{outline:2px solid var(--d)}
+.gai canvas{max-width:100%;border-radius:12px;border:1px solid var(--line);background:#000}
+.gai svg text{fill:#aab0d8;font-size:11px}
+.gai .tl{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.gai .chip{cursor:pointer;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:#1a1f40;font-size:.9rem}
+.gai .chip.on{background:var(--c);color:#0d1020;border:0;font-weight:700}
+.gai .ev{border-left:3px solid var(--a);padding:6px 0 6px 14px;margin:8px 0;cursor:pointer}
+.gai .ev b{color:var(--d)}
+.gai .ev .d{display:none;color:#cfd3f5;font-size:.95rem;margin-top:4px}
+.gai .ev.open .d{display:block}
+.gai .ev[data-c=bild]{border-color:var(--b)}
+.gai .ev[data-c=ljud]{border-color:var(--c)}
+.gai .ev[data-c=text]{border-color:var(--a)}
+.gai .ev[data-c=grund]{border-color:var(--d)}
+.gai kbd{background:#232950;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.8rem}
+
+html,body{margin:0;height:100%;background:#0d1020}
+.gai{height:100vh;height:100dvh;border-radius:0}
+.gai h1,.gai h2{line-height:1.15}
+.gai h1{line-height:1.1}
+.gai .grad{-webkit-box-decoration-break:clone;box-decoration-break:clone;padding-bottom:.08em}
+.gai .slide{padding:4vh 6vw 6vh}
+@media(max-width:600px){.gai .slide{padding:3vh 5vw 6vh}}
+</style></head>
+<body><div class="gai">
+<!-- 1 -->
+<section class="slide"><div class="wrap">
+<span class="tag">En interaktiv resa 1948 → idag</span>
+<h1>Hur lärde sig maskiner att <span class="grad">skapa?</span></h1>
+<p>Generativ AI känns som om den kom från ingenstans i november 2022. Det gjorde den inte. Det här är 75 år av idéer, återvändsgränder och lyckosamma genvägar, med demon som faktiskt körs i din webbläsare.</p>
+<div class="row"><button class="pri" data-go="1">Starta →</button><span class="note">Pilar på tangentbordet, svep eller knapparna nere. <kbd>T</kbd> öppnar tidslinjen.</span></div>
+<div class="grid">
+<div class="card"><h3>Demo 1</h3><p>Ett språkmodell-spöke från 1948</p></div>
+<div class="card"><h3>Demo 2</h3><p>ELIZA, världens första chattbot</p></div>
+<div class="card"><h3>Demo 3–5</h3><p>Uppmärksamhet, temperatur, skalning</p></div>
+<div class="card"><h3>Demo 6</h3><p>Brus som blir bild</p></div>
+</div>
+</div></section>
+
+<!-- 2 -->
+<section class="slide"><div class="wrap">
+<span class="tag">Grundidén</span>
+<h2>Att <span class="grad">känna igen</span> är något annat än att <span class="grad">skapa</span></h2>
+<div class="grid">
+<div class="card"><h3>Diskriminativ AI</h3><p>Får en bild och svarar "katt eller hund?". Lär sig gränsen mellan klasser. Skräppostfilter, ansiktslås, kreditbedömning.</p><p class="mut">Frågan: <i>vilken etikett hör till data x?</i></p></div>
+<div class="card"><h3>Generativ AI</h3><p>Lär sig hur data <i>ser ut</i> i sig, så att den kan dra nya exempel ur samma fördelning. Text, bilder, ljud, kod.</p><p class="mut">Frågan: <i>hur ser en rimlig x ut?</i></p></div>
+</div>
+<p>Nästan hela historien nedan är samma trick i olika skepnader: <b>lär dig sannolikheter ur massor av exempel, och slumpa sedan fram något som är sannolikt.</b> Det som ändras är hur bra modellen är på att fånga mönstren.</p>
+</div></section>
+
+<!-- 3 Shannon / Markov -->
+<section class="slide"><div class="wrap">
+<span class="tag">1948 · Claude Shannon</span>
+<h2>Språkmodellen som föddes före datorn</h2>
+<p>I "A Mathematical Theory of Communication" visade Shannon hur man kan generera engelsk-liknande text genom att räkna hur ofta ord följer på varandra. Samma princip, mycket mindre: <b>gissa nästa ord utifrån de n senaste.</b> Prova själv. Modellen tränas just nu på texten nedan (som du kan ändra).</p>
+<div class="row"><label>Minne (n ord): <b id="mkN">2</b></label><input id="mk" type="range" min="0" max="3" value="2" style="max-width:240px"><button class="pri" id="mkGo">Generera</button></div>
+<div class="out" id="mkOut"></div>
+<details style="margin-top:10px"><summary class="mut">Träningstext (redigera!)</summary>
+<textarea id="mkTxt" rows="6" style="width:100%;background:#0a0d1c;color:#cfd3f5;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit"></textarea></details>
+<p class="note">n=0: ren slump ur ordpåsen. n=1: lokalt rimligt, globalt nonsens. n=3: nästan bara citat ur träningstexten, för modellen har inte sett tillräckligt. Det är hela problemet i ett nötskal: <b>mer minne kräver enormt mer data.</b> Det löste man först 70 år senare.</p>
+</div></section>
+
+<!-- 4 ELIZA -->
+<section class="slide"><div class="wrap">
+<span class="tag">1966 · Joseph Weizenbaum, MIT</span>
+<h2>ELIZA: en chattbot utan någon förståelse</h2>
+<p>ELIZA härmade en psykoterapeut med ett fyrtiotal omskrivningsregler. Inget lärande, ingen betydelse, bara mönster. Ändå började folk berätta personliga saker för den. Det kallas <b>ELIZA-effekten</b>, och den är lika aktuell idag. Här är en miniversion på svenska:</p>
+<div class="out eliza" id="elog"></div>
+<div class="row"><input id="ein" placeholder="Skriv något, t.ex. 'Jag är trött på min chef'" style="flex:1;min-width:200px;background:#0a0d1c;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px"><button class="pri" id="esend">Skicka</button></div>
+<p class="note">Reglerna: hitta nyckelord, vänd på pronomen (jag→du, min→din), stoppa in i en mall. Det är allt. Fråga dig själv varför det ändå kändes lite som att bli lyssnad på.</p>
+</div></section>
+
+<!-- 5 Winters -->
+<section class="slide"><div class="wrap">
+<span class="tag">1950–2010 · Hype, vinter, repeat</span>
+<h2>Neurala nät: uppfunna tidigt, <span class="grad">väntade i decennier</span></h2>
+<div class="grid">
+<div class="card"><h3>1950 · Turingtestet</h3><p>Turing föreslår att frågan "kan maskiner tänka?" ersätts av ett spel: kan du skilja maskin från människa i en konversation?</p></div>
+<div class="card"><h3>1956 · Dartmouth</h3><p>Termen "artificiell intelligens" myntas. Förväntningen: ett par månaders arbete för en grupp forskare.</p></div>
+<div class="card"><h3>1958 · Perceptronen</h3><p>Rosenblatts enkla neuron-modell lär sig själv. Kritiken 1969 (Minsky &amp; Papert) bidrar till första nedgången.</p></div>
+<div class="card"><h3>1974–80 &amp; 1987–93</h3><p>Två "AI-vintrar": löften infrias inte, pengar försvinner. Idéerna ligger kvar.</p></div>
+<div class="card"><h3>1986 · Backpropagation</h3><p>Rumelhart, Hinton och Williams populariserar metoden att justera ett flerlagers nät genom att skicka felet baklänges.</p></div>
+<div class="card"><h3>1989–1997 · CNN &amp; LSTM</h3><p>LeCun läser handskrivna siffror med faltningsnät. Hochreiter &amp; Schmidhuber ger nät ett korttidsminne (LSTM) som blir standard för språk i 20 år.</p></div>
+</div>
+<p><b>Lärdomen:</b> det som saknades var inte idéer utan <i>data och beräkningskraft</i>. Det är en återkommande röd tråd.</p>
+</div></section>
+
+<!-- 6 Deep learning -->
+<section class="slide"><div class="wrap">
+<span class="tag">2012–2015 · Djupinlärningens genombrott</span>
+<h2>Grafikkort + ImageNet ändrar allt</h2>
+<div class="grid">
+<div class="card"><h3>2012 · AlexNet</h3><p>Ett djupt faltningsnät tränat på två grafikkort halverar felet i bildtävlingen ImageNet. Därefter vill alla ha GPU:er.</p></div>
+<div class="card"><h3>2013 · word2vec, VAE</h3><p>Ord blir vektorer där <i>kung − man + kvinna ≈ drottning</i>. Kingma &amp; Welling visar att nät kan lära sig att generera.</p></div>
+<div class="card"><h3>2014 · GAN</h3><p>Goodfellow låter två nät tävla: en förfalskare och en detektiv. Första fotorealistiska ansiktena som inte finns.</p></div>
+<div class="card"><h3>2014–15 · Seq2seq + attention</h3><p>Översättning med nät som "tittar tillbaka" på rätt ord i källmeningen. Fröet till nästa kapitel.</p></div>
+<div class="card"><h3>2015 · Diffusion (första idén)</h3><p>Sohl-Dickstein m.fl. beskriver hur man genererar data genom att vända en brusprocess. Få uppmärksammar det.</p></div>
+</div>
+</div></section>
+
+<!-- 7 Transformer / attention -->
+<section class="slide"><div class="wrap">
+<span class="tag">2017 · "Attention Is All You Need"</span>
+<h2>Transformern: låt varje ord <span class="grad">titta på alla andra</span></h2>
+<p>Googles forskare tog bort det sekventiella (LSTM) och lät modellen väga alla ord mot varandra parallellt. Det gick att träna på tusentals chip, och det är grunden för GPT, Claude, Gemini, Llama och de flesta bildmodeller idag. Klicka på ett ord:</p>
+<div id="atTok" style="margin:10px 0"></div>
+<div class="out" id="atOut"></div>
+<p class="note">Vikterna här är handgjorda för illustration, inte hämtade ur en verklig modell. Men mönstret, att "den" pekar mot rätt substantiv, är vad riktiga uppmärksamhetshuvuden lär sig utan att någon säger åt dem. Byt ord i meningen ("hungrig" → "sliten") och det rätta svaret ändras: det är därför det krävdes lärande, inte regler.</p>
+<div class="row"><button id="atSw">Byt mening</button></div>
+</div></section>
+
+<!-- 8 GPT / Temperature -->
+<section class="slide"><div class="wrap">
+<span class="tag">2018–2020 · GPT-1 → GPT-3</span>
+<h2>Förutsäg nästa token. Det är hela uppgiften.</h2>
+<p>GPT tränas med exakt shannonidén, men med en transformer, miljarder ord och hundratals miljarder parametrar. Modellen ger en sannolikhetsfördelning över nästa <i>token</i>, och sedan slumpar man. <b>Temperaturen</b> styr hur djärvt:</p>
+<div class="out" style="min-height:0"><b>"Det var en gång en …"</b></div>
+<div class="row"><label>Temperatur: <b id="tpV">1.0</b></label><input id="tp" type="range" min="0.1" max="3" step="0.1" value="1" style="max-width:280px"><button class="pri" id="tpS">Dra 20 prover</button></div>
+<div class="bars" id="tpB"></div>
+<p class="note">Sannolikheterna beräknas live med softmax över illustrativa logits. Låg temperatur: förutsägbart (och tråkigt). Hög: kreativt, sedan nonsens. Att svaren ibland låter säkra men är fel ("hallucinationer") följer av samma mekanism: modellen väljer det <i>sannolika</i>, inte det <i>sanna</i>.</p>
+</div></section>
+
+<!-- 9 Scaling -->
+<section class="slide"><div class="wrap">
+<span class="tag">2018–2024 · Skalningens era</span>
+<h2>Större är bättre. Tills det inte är det.</h2>
+<p>Kaplan m.fl. (OpenAI, 2020) visade att felet sjunker förutsägbart med mer beräkning, data och parametrar. Sedan visade Chinchilla (DeepMind, 2022) att många jättemodeller var <i>undertränade</i>: en 70 miljarder-modell slog 280-miljardersmodellen Gopher med mer data. Håll muspekaren (eller tryck) på en punkt.</p>
+<svg id="sc" viewBox="0 0 760 345" width="100%"></svg>
+<div class="out" id="scOut" style="min-height:0">Parametrar (miljarder, logaritmisk skala). GPT-4 och senare stängda modeller saknas: storleken har inte publicerats.</div>
+</div></section>
+
+<!-- 10 Diffusion & ChatGPT -->
+<section class="slide"><div class="wrap">
+<span class="tag">2020–2022 · Bilderna och ChatGPT</span>
+<h2>Från brus till bild</h2>
+<p>Diffusionsmodeller (Ho m.fl. 2020) tränas genom att tillsätta brus till bilder steg för steg och lära ett nät att ta bort det. Vid generering startar man från rent brus och avbrusar tills en bild framträder. Dra i reglaget:</p>
+<div class="row"><canvas id="df" width="260" height="260"></canvas>
+<div style="flex:1;min-width:230px"><label>Brusnivå: <b id="dfV">100</b>%</label><input id="df2" type="range" min="0" max="100" value="100"><div class="row"><button class="pri" id="dfG">▶ Avbrusa</button><button id="dfR">Tillsätt brus</button></div>
+<p class="note">Ärligt förbehåll: här "fuskar" vi, för vi vet redan facit. En riktig modell har aldrig sett just den här bilden, utan lär sig förutsäga bruset ur miljarder bilder med textbeskrivningar, och kan därför hitta på nya.</p></div></div>
+<div class="grid">
+<div class="card"><h3>2021–22</h3><p>DALL·E, DALL·E 2, Midjourney och öppna Stable Diffusion (aug 2022) gör text-till-bild till något vem som helst kan prova.</p></div>
+<div class="card"><h3>30 nov 2022 · ChatGPT</h3><p>GPT-3.5 + finjustering med mänsklig feedback (RLHF) gör modellen till en hjälpsam samtalspartner. Uppskattningar säger över 100 miljoner användare på två månader, snabbast då för någon konsumentapp.</p></div>
+</div>
+</div></section>
+
+<!-- 11 Today -->
+<section class="slide"><div class="wrap">
+<span class="tag">2023 → idag</span>
+<h2>Explosionen: <span class="grad">allt blir multimodalt, och börjar resonera</span></h2>
+<div class="grid">
+<div class="card"><h3>2023 · GPT-4, Llama, Claude</h3><p>Modeller klarar advokat- och läkarprov, tar emot bilder. Metas Llama öppnar för egna modeller på egen hårdvara.</p></div>
+<div class="card"><h3>2024 · Video &amp; resonemang</h3><p>Sora visar realistisk video från text. OpenAI o1 "tänker" längre innan svar: mer beräkning vid svarstillfället, inte bara vid träning.</p></div>
+<div class="card"><h3>Jan 2025 · DeepSeek R1</h3><p>En kinesisk öppen resonemangsmodell, rapporterat tränad till en bråkdel av kostnaden, skakar marknaden och visar att försprånget är litet.</p></div>
+<div class="card"><h3>2025 → · Agenter</h3><p>Modeller som använder verktyg, kör kod, surfar och utför flerstegsuppgifter åt dig. Här blir "generera text" till "göra saker".</p></div>
+</div>
+<div class="grid">
+<div class="card"><h3>Det som fortfarande skaver</h3><p>Hallucinationer. Upphovsrätt och träningsdata. Energiförbrukning. Deepfakes. Att vi tror på det som låter självsäkert (ELIZA-effekten igen).</p></div>
+<div class="card"><h3>Mitt omdöme (inte fakta)</h3><p>Den stora förändringen är inte att modellerna "förstår", utan att <b>sannolikhetstricket från 1948 skalat så långt att det räcker till mycket nyttigt</b>. Var det nog för allmän intelligens? Där är forskarna genuint oeniga.</p></div>
+</div>
+<p class="note">Min kunskap om de allra senaste månaderna är begränsad; kontrollera aktuella modeller och siffror mot källorna.</p>
+</div></section>
+
+<!-- 12 Timeline -->
+<section class="slide" id="tlSlide"><div class="wrap">
+<span class="tag">Allt på ett ställe</span>
+<h2>Tidslinjen</h2>
+<div class="tl" id="tlF"></div>
+<div id="tlL"></div>
+</div></section>
+
+<!-- 13 End -->
+<section class="slide"><div class="wrap">
+<span class="tag">Sammanfattning</span>
+<h1>Samma trick, <span class="grad">75 år</span>.</h1>
+<ol>
+<li>Lär dig sannolikheter ur exempel (Shannon 1948).</li>
+<li>Gör modellen djup och träna den med GPU:er (2012).</li>
+<li>Låt allt uppmärksamma allt (transformern, 2017).</li>
+<li>Skala data och beräkning, finjustera mot människors smak (2020–22).</li>
+<li>Låt den tänka längre och använda verktyg (2024→).</li>
+</ol>
+<p class="mut">Källor att gräva vidare i: Shannon (1948); Vaswani m.fl. "Attention Is All You Need" (2017); Kaplan m.fl. (2020); Ho m.fl. "DDPM" (2020); Hoffmann m.fl. "Chinchilla" (2022).</p>
+<div class="row"><button data-go="0">↺ Från början</button><button data-go="11">Tidslinjen</button></div>
+</div></section>
+
+<div id="bar"><button data-rel="-1">←</button><div id="prog"><i></i></div><span id="ct"></span><button data-rel="1">→</button><button data-go="11" title="Tidslinje">☰</button></div>
+</div>
+<script>
+let started=false;
+function startDeck(){
+if(started)return;started=true;
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+function go(i){i=Math.max(0,Math.min(S.length-1,i));cur=i;S.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('past',k<i)});
+document.querySelector('#prog i').style.width=((i+1)/S.length*100)+'%';document.getElementById('ct').textContent=(i+1)+' / '+S.length;S[i].scrollTop=0;
+if(i===9)dfDraw();}
+document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(e.target.tagName))return;
+if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+if(['ArrowLeft','PageUp'].includes(e.key))go(cur-1);if(e.key==='t'||e.key==='T')go(11);if(e.key==='Home')go(0)});
+let sx=null;document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>70&&!['INPUT','CANVAS'].includes(e.target.tagName))go(cur+(dx<0?1:-1));sx=null});
+
+/* ---- Markov ---- */
+const corpus=`Språkmodeller lär sig vilka ord som brukar följa på varandra. En modell som har läst mycket text kan gissa nästa ord. Om modellen har läst tillräckligt mycket text låter gissningarna som riktig svenska. En modell som har läst lite text låter som en papegoja. Generativ AI skapar ny text genom att gissa ett ord i taget. Varje gissning bygger på orden som kom före. Maskiner som lär sig av exempel kan skriva dikter och översätta språk. Stora modeller har läst nästan hela internet och kan gissa nästa ord förvånansvärt bra. Att gissa nästa ord är en enkel idé som blir kraftfull när modellen är stor.`;
+document.getElementById('mkTxt').value=corpus;
+function mkGen(){const w=document.getElementById('mkTxt').value.trim().split(/\s+/);const n=+document.getElementById('mk').value;document.getElementById('mkN').textContent=n;
+const pick=a=>a[Math.floor(Math.random()*a.length)];let out=[];
+if(n===0){for(let i=0;i<22;i++)out.push(pick(w))}
+else{const m={};for(let i=0;i<w.length-n;i++){const k=w.slice(i,i+n).join(' ');(m[k]=m[k]||[]).push(w[i+n])}
+const keys=Object.keys(m);let k=pick(keys).split(' ');out=[...k];
+for(let i=0;i<24;i++){const nx=m[k.join(' ')];const nw=nx?pick(nx):pick(w);out.push(nw);k=out.slice(-n)}}
+document.getElementById('mkOut').textContent=out.join(' ')+' …'}
+document.getElementById('mkGo').onclick=mkGen;document.getElementById('mk').oninput=mkGen;mkGen();
+
+/* ---- ELIZA ---- */
+const refl={jag:'du',mig:'dig',min:'din',mitt:'ditt',mina:'dina',du:'jag',dig:'mig',din:'min',ditt:'mitt',dina:'mina',är:'är',var:'var'};
+const reflect=s=>s.split(/\s+/).map(w=>refl[w.toLowerCase()]||w).join(' ');
+const rules=[
+[/jag är (.*)/i,["Hur länge har du varit {0}?","Varför tror du att du är {0}?","Hur känns det att vara {0}?"]],
+[/jag känner (.*)/i,["Varför känner du {0}?","Brukar du känna {0}?"]],
+[/jag (?:kan inte|vill inte|orkar inte) (.*)/i,["Vad hindrar dig från att {0}?","Hur skulle det kännas att kunna {0}?"]],
+[/jag vill (.*)/i,["Vad skulle det betyda för dig att få {0}?","Varför vill du {0}?"]],
+[/(.*)\b(mamma|pappa|syster|bror|familj)\b(.*)/i,["Berätta mer om din familj.","Hur är din relation till din {1}?"]],
+[/(.*)\b(chef|jobb|arbete)\b(.*)/i,["Hur påverkar jobbet dig?","Vad är svårast med det här?"]],
+[/(.*)\b(drömde|dröm)\b(.*)/i,["Vad tror du att drömmen betyder?"]],
+[/(.*)\b(dator|maskin|ai)\b(.*)/i,["Oroar maskiner dig?","Varför nämner du maskiner?"]],
+[/(.*)\bvarför\b(.*)/i,["Varför tror du att jag kan svaret?","Vad tror du själv?"]],
+[/(.*)\bmin (.*)/i,["Berätta mer om din {1}.","Varför är {1} viktig för dig?"]]];
+const dflt=["Berätta mer.","Jag förstår. Fortsätt.","Hur får det dig att känna?","Kan du utveckla det?"];
+function eliza(t){t=t.replace(/[.!?]+$/,'');for(const[r,a]of rules){const m=t.match(r);if(m){const p=a[Math.floor(Math.random()*a.length)];const g=m.slice(1);
+const fam=/mamma|chef/.test(r.source);
+return p.replace(/\{(\d)\}/g,(_,i)=>fam?reflect(g[1]||''):reflect(g[+i]||''))}}return dflt[Math.floor(Math.random()*dflt.length)]}
+const log=document.getElementById('elog');
+function add(c,t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight}
+add('e','Hej. Vad är det du vill prata om?');
+function send(){const i=document.getElementById('ein');const t=i.value.trim();if(!t)return;add('u',t);i.value='';setTimeout(()=>add('e',eliza(t)),350)}
+document.getElementById('esend').onclick=send;document.getElementById('ein').onkeydown=e=>{if(e.key==='Enter')send()};
+
+/* ---- Attention ---- */
+const sents=[
+{w:['Katten','jagade','råttan','eftersom','den','var','hungrig'],a:{4:[.62,.03,.12,.03,.05,.05,.1],6:[.55,.02,.2,.02,.1,.03,.08],1:[.55,.05,.3,.02,.02,.02,.04],2:[.15,.6,.05,.03,.02,.02,.13]},note:{4:'"den" pekar mest på "Katten": den som är hungrig är den som jagar.',6:'"hungrig" kopplas till subjektet.',1:'Verbet söker sitt subjekt (Katten) och sitt objekt (råttan).',2:'Objektet kopplas till verbet.'}},
+{w:['Katten','jagade','råttan','eftersom','den','var','sliten'],a:{4:[.1,.03,.6,.03,.05,.05,.14],6:[.1,.02,.58,.02,.12,.03,.13],1:[.55,.05,.3,.02,.02,.02,.04],2:[.15,.6,.05,.03,.02,.02,.13]},note:{4:'Nu pekar "den" på "råttan": nu är det råttan som är sliten. Samma mening, annan betydelse.',6:'"sliten" gör att "den" hellre tolkas som råttan.',1:'Verbet söker sitt subjekt och objekt.',2:'Objektet kopplas till verbet.'}}];
+let si=0,sel=4;
+function atR(){const s=sents[si];const T=document.getElementById('atTok');T.innerHTML='';
+s.w.forEach((w,i)=>{const e=document.createElement('span');e.className='tok'+(i===sel?' sel':'');e.textContent=w;
+const wt=(s.a[sel]||[])[i];if(wt!==undefined)e.style.background=`rgba(255,124,207,${Math.min(.9,wt*1.4)})`;e.onclick=()=>{sel=i;atR()};T.appendChild(e)});
+const a=s.a[sel];document.getElementById('atOut').innerHTML=a?`Uppmärksamhet från <b>"${s.w[sel]}"</b>: `+s.w.map((w,i)=>`${w} ${(a[i]*100|0)}%`).join(' · ')+`<br><span class="mut">${s.note[sel]}</span>`:`Klicka på <b>den</b>, <b>hungrig</b>, <b>jagade</b> eller <b>råttan</b> för att se vikterna. Andra ord är inte med i den här handgjorda demon.`}
+document.getElementById('atSw').onclick=()=>{si=1-si;atR()};atR();
+
+/* ---- Temperature ---- */
+const toks=[['prinsessa',3.0],['flicka',2.8],['kung',2.6],['drake',2.0],['pirat',1.3],['kyckling',.6],['brödrost',-.4]];
+function sm(T){const e=toks.map(t=>Math.exp(t[1]/T));const s=e.reduce((a,b)=>a+b);return e.map(x=>x/s)}
+function tpR(c){const T=+document.getElementById('tp').value;document.getElementById('tpV').textContent=T.toFixed(1);const p=sm(T);
+document.getElementById('tpB').innerHTML=toks.map((t,i)=>`<div class="b"><span>${t[0]}</span><div class="t"><i style="width:${p[i]*100}%"></i></div><span>${c?c[i]+' st':(p[i]*100).toFixed(1)+'%'}</span></div>`).join('')}
+document.getElementById('tp').oninput=()=>tpR();
+document.getElementById('tpS').onclick=()=>{const p=sm(+document.getElementById('tp').value);const c=toks.map(()=>0);for(let n=0;n<20;n++){let r=Math.random(),k=0;while(k<p.length-1&&r>p[k]){r-=p[k];k++}c[k]++}tpR(c)};tpR();
+
+/* ---- Scaling ---- */
+const pts=[['GPT-1',2018,.117,'OpenAI · 117 milj.'],['BERT-large',2018.8,.34,'Google · 340 milj.'],['GPT-2',2019.2,1.5,'OpenAI · 1,5 mdr'],['GPT-3',2020.4,175,'OpenAI · 175 mdr'],['Gopher',2021.9,280,'DeepMind · 280 mdr'],['Megatron-Turing',2021.8,530,'Microsoft/Nvidia · 530 mdr',1],['PaLM',2022.3,540,'Google · 540 mdr'],['Chinchilla',2022.2,70,'DeepMind · 70 mdr, tränad på 1,4 biljoner tokens, slog Gopher'],['Llama 2 70B',2023.5,70,'Meta · 70 mdr, öppna vikter'],['Llama 3.1 405B',2024.55,405,'Meta · 405 mdr, öppna vikter',1]];
+(function(){const svg=document.getElementById('sc');const X=y=>50+(y-2017.8)*(690/7.2),Y=v=>300-(Math.log10(v)+1)*(270/4);let h='';
+[-1,0,1,2,3].forEach(e=>{h+=`<line x1="50" x2="740" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="#2a3057"/><text x="8" y="${Y(10**e)+4}">${10**e<1?'0,1':10**e} mdr</text>`});
+for(let y=2018;y<=2025;y++)h+=`<text x="${X(y)-12}" y="320">${y}</text>`;
+pts.forEach((p,i)=>{h+=`<circle data-i="${i}" cx="${X(p[1])}" cy="${Y(p[2])}" r="9" fill="${i>7?'#5df0c0':'#ff7ccf'}" fill-opacity=".85" style="cursor:pointer"/><text x="${X(p[1])+(p[4]?-12:11)}" y="${Y(p[2])+4}" text-anchor="${p[4]?'end':'start'}">${p[0]}</text>`});
+svg.innerHTML=h;svg.querySelectorAll('circle').forEach(c=>{const f=()=>{const p=pts[c.dataset.i];document.getElementById('scOut').innerHTML=`<b>${p[0]}</b>: ${p[3]}`};c.onmouseenter=f;c.onclick=f})})();
+
+/* ---- Diffusion ---- */
+const dfc=document.getElementById('df'),dx=dfc.getContext('2d');let img,noise,tmr;
+(function(){const o=document.createElement('canvas');o.width=o.height=260;const c=o.getContext('2d');
+const g=c.createLinearGradient(0,0,0,260);g.addColorStop(0,'#1b1f6b');g.addColorStop(.6,'#ff7ccf');g.addColorStop(1,'#ffd166');c.fillStyle=g;c.fillRect(0,0,260,260);
+c.fillStyle='#fff3b0';c.beginPath();c.arc(170,95,34,0,7);c.fill();
+c.fillStyle='#14173a';c.beginPath();c.moveTo(0,260);c.lineTo(0,190);c.lineTo(70,120);c.lineTo(125,185);c.lineTo(180,140);c.lineTo(260,210);c.lineTo(260,260);c.fill();
+img=c.getImageData(0,0,260,260);noise=new Float32Array(260*260*3);
+let s=7;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
+for(let i=0;i<noise.length;i++){noise[i]=((r()+r()+r()+r())-2)*127*1.7+128}})();
+function dfDraw(){const t=document.getElementById('df2').value/100;document.getElementById('dfV').textContent=Math.round(t*100);
+const o=dx.createImageData(260,260),a=Math.sqrt(1-t),b=Math.sqrt(t);
+for(let i=0;i<260*260;i++){for(let k=0;k<3;k++){const v=a*img.data[i*4+k]+b*noise[i*3+k];o.data[i*4+k]=v<0?0:v>255?255:v}o.data[i*4+3]=255}
+dx.putImageData(o,0,0)}
+document.getElementById('df2').oninput=dfDraw;
+document.getElementById('dfG').onclick=()=>{clearInterval(tmr);const r=document.getElementById('df2');r.value=100;tmr=setInterval(()=>{r.value=+r.value-2;dfDraw();if(+r.value<=0)clearInterval(tmr)},60)};
+document.getElementById('dfR').onclick=()=>{clearInterval(tmr);const r=document.getElementById('df2');r.value=0;tmr=setInterval(()=>{r.value=+r.value+4;dfDraw();if(+r.value>=100)clearInterval(tmr)},40)};
+dfDraw();
+
+/* ---- Timeline ---- */
+const ev=[
+[1948,'grund','Shannon: n-gram-text','Shannon genererar engelsk-liknande text ur ordfrekvenser. Första språkmodellen.'],
+[1950,'grund','Turingtestet','Turing: "Computing Machinery and Intelligence".'],
+[1956,'grund','Dartmouth-workshopen','Termen "artificiell intelligens" myntas.'],
+[1958,'grund','Perceptronen','Rosenblatts lärande neuron.'],
+[1966,'text','ELIZA','Weizenbaums regelbaserade chattbot.'],
+[1986,'grund','Backpropagation','Gör flerlagersnät praktiskt träningsbara.'],
+[1997,'text','LSTM','Nät med minne. Standard för språk och tal i ca 20 år.'],
+[2006,'grund','Djupa nät återupptäcks','Hinton m.fl. visar sätt att träna djupa nät.'],
+[2012,'bild','AlexNet','Djupt faltningsnät vinner ImageNet med stor marginal.'],
+[2013,'text','word2vec','Ord som vektorer med meningsfull geometri.'],
+[2014,'bild','GAN','Goodfellow: förfalskare mot detektiv.'],
+[2015,'bild','Diffusion (idén)','Sohl-Dickstein m.fl.'],
+[2016,'ljud','WaveNet','DeepMind genererar naturligt tal sampel för sampel.'],
+[2017,'text','Transformern','"Attention Is All You Need".'],
+[2018,'text','GPT-1 och BERT','Förträning på stora textmängder, sedan anpassning.'],
+[2019,'text','GPT-2','1,5 mdr parametrar. OpenAI släpper den först stegvis av säkerhetsskäl.'],
+[2020,'text','GPT-3','175 mdr parametrar. Kan lösa uppgifter från några exempel i prompten.'],
+[2020,'bild','DDPM','Ho m.fl. gör diffusion praktiskt bra.'],
+[2021,'bild','DALL·E och Codex/Copilot','Text-till-bild och kodgenerering når allmänheten.'],
+[2022,'bild','Stable Diffusion och Midjourney','Bildgenerering blir öppen och vardaglig.'],
+[2022,'text','ChatGPT (30 nov)','Chattgränssnitt + RLHF. Uppskattat 100 milj. användare på två månader.'],
+[2023,'text','GPT-4, Llama, Claude','Multimodalitet, öppna vikter, konkurrens.'],
+[2024,'bild','Sora','Text-till-video visas upp av OpenAI.'],
+[2024,'text','Resonemangsmodeller','OpenAI o1: mer tänkande vid svarstillfället.'],
+[2025,'text','DeepSeek R1 och agenter','Öppen resonemangsmodell till låg rapporterad kostnad; verktygsanvändande modeller blir vanliga.']];
+let flt='alla';
+function tlR(){const cats=[['alla','Alla'],['text','Text'],['bild','Bild'],['ljud','Ljud'],['grund','Grunden']];
+document.getElementById('tlF').innerHTML=cats.map(c=>`<span class="chip${flt===c[0]?' on':''}" data-c="${c[0]}">${c[1]}</span>`).join('');
+document.querySelectorAll('#tlF .chip').forEach(e=>e.onclick=()=>{flt=e.dataset.c;tlR()});
+document.getElementById('tlL').innerHTML=ev.filter(e=>flt==='alla'||e[1]===flt).map(e=>`<div class="ev" data-c="${e[1]}"><b>${e[0]}</b> ${e[2]}<div class="d">${e[3]}</div></div>`).join('');
+document.querySelectorAll('.ev').forEach(e=>e.onclick=()=>e.classList.toggle('open'))}
+tlR();
+go(0);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-go],[data-rel]');if(!t)return;if(t.dataset.go!==undefined)go(+t.dataset.go);else go(cur+ +t.dataset.rel)});
+
+}
+
+startDeck();</script></body></html>

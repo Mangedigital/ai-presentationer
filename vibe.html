@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generativ AI — Resan från 1950 till idag</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --panel: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.10);
+    --text: #e8ecf4;
+    --muted: #8b94a7;
+    --accent: #7c6cff;
+    --accent2: #22d3ee;
+    --accent3: #f472b6;
+    --good: #34d399;
+    --warn: #fbbf24;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  /* ---------- bakgrund ---------- */
+  .bg-orbs { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .18; animation: drift 26s ease-in-out infinite alternate; }
+  .orb.a { width: 520px; height: 520px; background: var(--accent); top: -140px; left: -120px; }
+  .orb.b { width: 460px; height: 460px; background: var(--accent2); bottom: -160px; right: -100px; animation-delay: -8s; }
+  .orb.c { width: 380px; height: 380px; background: var(--accent3); top: 40%; left: 55%; animation-delay: -16s; opacity: .12; }
+  @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(70px,-50px) scale(1.15); } }
+
+  /* ---------- progress ---------- */
+  #progress { position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+    z-index: 60; transition: width .45s cubic-bezier(.4,0,.2,1); }
+
+  /* ---------- slides ---------- */
+  #deck { position: relative; width: 100%; height: 100%; z-index: 1; }
+  .slide {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 4.5vh 6vw 11vh;
+    opacity: 0; transform: translateX(60px) scale(.985); pointer-events: none;
+    transition: opacity .5s ease, transform .5s cubic-bezier(.4,0,.2,1);
+    overflow-y: auto;
+  }
+  .slide.active { opacity: 1; transform: none; pointer-events: auto; }
+  .slide.prev { transform: translateX(-60px) scale(.985); }
+
+  .era-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--accent2); border: 1px solid rgba(34,211,238,.35);
+    background: rgba(34,211,238,.07); padding: 6px 16px; border-radius: 999px;
+    margin-bottom: 22px; font-weight: 600;
+  }
+  .slide h1 { font-size: clamp(34px, 5.2vw, 68px); line-height: 1.06; text-align: center; font-weight: 800; letter-spacing: -1.5px; }
+  .slide h2 { font-size: clamp(26px, 3.6vw, 44px); font-weight: 750; letter-spacing: -1px; margin-bottom: 10px; }
+  .slide h2 .year { color: var(--accent); }
+  .sub { color: var(--muted); font-size: clamp(15px, 1.5vw, 19px); text-align: center; max-width: 760px; line-height: 1.55; margin-top: 14px; }
+  .grad { background: linear-gradient(90deg, var(--accent2), var(--accent), var(--accent3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  .cols { display: flex; gap: 26px; align-items: stretch; flex-wrap: wrap; justify-content: center; margin-top: 26px; width: 100%; max-width: 1150px; }
+  .col { flex: 1 1 340px; min-width: 300px; max-width: 560px; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 20px 22px; backdrop-filter: blur(6px);
+  }
+  .card h3 { font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; font-weight: 700; }
+
+  ul.facts { list-style: none; margin-top: 4px; }
+  ul.facts li { padding: 9px 0 9px 26px; position: relative; line-height: 1.5; font-size: 15.5px; color: #cdd4e0; border-bottom: 1px dashed rgba(255,255,255,.06); }
+  ul.facts li:last-child { border-bottom: none; }
+  ul.facts li::before { content: "◆"; position: absolute; left: 4px; color: var(--accent); font-size: 10px; top: 13px; }
+  ul.facts b { color: var(--text); }
+
+  /* ---------- demo-ytor ---------- */
+  .demo { margin-top: 10px; }
+  .btn {
+    cursor: pointer; border: 1px solid rgba(124,108,255,.5); color: #dcd7ff;
+    background: rgba(124,108,255,.14); border-radius: 10px; padding: 9px 18px;
+    font-size: 14px; font-weight: 600; transition: all .18s ease; font-family: inherit;
+  }
+  .btn:hover { background: rgba(124,108,255,.3); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn.small { padding: 6px 12px; font-size: 12.5px; }
+  .btn.ghost { border-color: var(--border); background: rgba(255,255,255,.05); color: var(--text); }
+  input[type=text] {
+    background: rgba(255,255,255,.06); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 9px 14px; font-size: 14px; font-family: inherit; outline: none; width: 100%;
+  }
+  input[type=text]:focus { border-color: var(--accent); }
+  input[type=range] { accent-color: var(--accent); width: 100%; cursor: pointer; }
+  .mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+
+  /* ---------- navigering ---------- */
+  #navbar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    display: flex; align-items: center; gap: 14px; padding: 12px 22px 14px;
+    background: linear-gradient(transparent, rgba(10,14,26,.92) 40%);
+  }
+  #dots { flex: 1; display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; }
+  .dot {
+    width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.35);
+    background: transparent; cursor: pointer; transition: all .25s; position: relative; padding: 0;
+  }
+  .dot:hover { border-color: var(--accent2); transform: scale(1.25); }
+  .dot.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; width: 26px; border-radius: 6px; }
+  .dot .tip {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #1c2333; border: 1px solid var(--border); color: var(--text);
+    font-size: 11px; padding: 3px 9px; border-radius: 6px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .15s;
+  }
+  .dot:hover .tip { opacity: 1; }
+  #counter { font-size: 13px; color: var(--muted); min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+  .navbtn {
+    width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border);
+    background: rgba(255,255,255,.06); color: var(--text); font-size: 18px; cursor: pointer;
+    transition: all .18s; display: flex; align-items: center; justify-content: center;
+  }
+  .navbtn:hover { background: rgba(124,108,255,.25); border-color: var(--accent); }
+
+  /* ---------- ELIZA ---------- */
+  #eliza-log { height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px; margin-bottom: 12px; }
+  .bubble { max-width: 85%; padding: 8px 13px; border-radius: 14px; font-size: 14px; line-height: 1.45; animation: pop .25s ease; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+  .bubble.user { align-self: flex-end; background: rgba(124,108,255,.25); border: 1px solid rgba(124,108,255,.35); border-bottom-right-radius: 4px; }
+  .bubble.bot { align-self: flex-start; background: rgba(34,211,238,.10); border: 1px solid rgba(34,211,238,.3); border-bottom-left-radius: 4px; }
+
+  /* ---------- markov ---------- */
+  #markov-out { font-size: 15.5px; line-height: 1.7; min-height: 130px; padding: 14px; border-radius: 12px;
+    background: rgba(255,255,255,.04); border: 1px solid var(--border); }
+  #markov-out span.w { transition: background .3s; border-radius: 4px; }
+  #markov-out span.w.hl { background: rgba(244,114,182,.3); }
+
+  /* ---------- tokens ---------- */
+  .ctx-line { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; min-height: 36px; }
+  .tok { padding: 6px 11px; border-radius: 8px; background: rgba(255,255,255,.07); border: 1px solid var(--border); font-size: 14px; animation: pop .25s ease; }
+  .tok.gen { background: rgba(52,211,153,.16); border-color: rgba(52,211,153,.45); }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; cursor: pointer; border-radius: 8px; padding: 3px 6px; transition: background .15s; }
+  .bar-row:hover { background: rgba(255,255,255,.05); }
+  .bar-label { width: 130px; font-size: 14px; text-align: right; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { flex: 1; height: 22px; background: rgba(255,255,255,.05); border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .6s cubic-bezier(.4,0,.2,1); }
+  .bar-pct { width: 48px; font-size: 12.5px; color: var(--muted); }
+
+  /* ---------- word2vec ---------- */
+  #w2v-canvas { width: 100%; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--border); }
+
+  /* ---------- GAN ---------- */
+  #gan-svg { width: 240px; height: 240px; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #1b2138, #0d1120); border: 1px solid var(--border); }
+  .slider-box { margin: 10px 0; }
+  .slider-box label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+
+  /* ---------- attention ---------- */
+  #attn-tokens { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 18px 0 6px; }
+  .attn-tok { padding: 9px 14px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.05); font-size: 16px; cursor: pointer; transition: all .25s; user-select: none; }
+  .attn-tok.sel { border-color: var(--accent2); box-shadow: 0 0 18px rgba(34,211,238,.35); }
+  #attn-svg { width: 100%; height: 120px; }
+
+  /* ---------- scaling chart ---------- */
+  #scale-canvas { width: 100%; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--border); }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--muted); justify-content: center; }
+  .legend b { color: var(--text); }
+
+  /* ---------- diffusion ---------- */
+  #diff-canvas { width: 100%; max-width: 300px; aspect-ratio: 1; border-radius: 14px; border: 1px solid var(--border); image-rendering: pixelated; }
+  #diff-step { font-size: 13px; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
+
+  /* ---------- slut ---------- */
+  #replay-eras { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
+  .era-btn { cursor: pointer; border: 1px solid var(--border); background: rgba(255,255,255,.05); color: var(--text);
+    border-radius: 12px; padding: 12px 18px; font-size: 14px; transition: all .2s; font-family: inherit; }
+  .era-btn:hover { border-color: var(--accent2); background: rgba(34,211,238,.1); transform: translateY(-2px); }
+  .era-btn small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+
+  .kbd-hint { position: fixed; bottom: 68px; right: 22px; font-size: 12px; color: var(--muted); z-index: 40;
+    background: rgba(17,24,39,.8); border: 1px solid var(--border); padding: 7px 12px; border-radius: 10px; transition: opacity 1s; }
+  kbd { background: rgba(255,255,255,.1); border-radius: 4px; padding: 1px 6px; font-family: inherit; font-size: 11px; border: 1px solid var(--border); }
+
+  @media (max-width: 760px) {
+    .slide { padding: 3.5vh 5vw 13vh; }
+    .cols { flex-direction: column; align-items: center; }
+    .col { max-width: 100%; }
+    .kbd-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orbs"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<div id="progress"></div>
+
+<div id="deck">
+
+  <!-- 1 · TITEL -->
+  <section class="slide" data-title="Start">
+    <div class="era-chip">✦ Interaktiv tidsresa</div>
+    <h1>Generativ AI<br><span class="grad">från idé till revolution</span></h1>
+    <p class="sub">Frän Turing fråga 1950 till dagens multimodala modeller — <b style="color:var(--text)">75 år</b> av mänsklighetens försök att lära maskiner att skapa. Varje era nedan har en <b style="color:var(--text)">lekbar demo</b>. Klicka, testa och bläddra.</p>
+    <p class="hint" style="margin-top:26px">Tryck <kbd>→</kbd> eller klicka pilen nere till höger för att börja</p>
+    <div style="margin-top:30px; font-size:13px; color:var(--muted)" class="mono">~ 8 minuter · 13 stopp · oändligt med kuriosa</div>
+  </section>
+
+  <!-- 2 · 1950 TURING -->
+  <section class="slide" data-title="1950 · Turing">
+    <div class="era-chip">1950 · Idéns födelse</div>
+    <h2><span class="year">“Kan maskiner tänka?”</span></h2>
+    <p class="sub">Alan Turing ersätter den omöjliga frågan med ett spel: om en domare inte kan skilja maskin från människa i ett samtal — spelar det då någon roll? <b style="color:var(--text)">Imitationen</b> blev AI:s första mål.</p>
+    <div class="cols">
+      <div class="col">
+        <ul class="facts">
+          <li><b>1950</b> — Turings artikel “Computing Machinery and Intelligence”</li>
+          <li><b>1956</b> — Dartmouth-konferensen myntar begreppet <b>“artificial intelligence”</b></li>
+          <li><b>1966</b> — Joseph Weizenbaum bygger <b>ELIZA</b>, en “terapeut” med enkla mönsterregler</li>
+          <li>Weizenbaum blev skräckslagen när användare <b>bekände hemligheter</b> till 200 rader kod</li>
+        </ul>
+      </div>
+      <div class="col card demo">
+        <h3>🖥 Prata med ELIZA (1966)</h3>
+        <div id="eliza-log"></div>
+        <div style="display:flex; gap:8px">
+          <input type="text" id="eliza-in" placeholder="Skriv t.ex: Jag känner mig stressad idag..." autocomplete="off">
+          <button class="btn" id="eliza-send">Skicka</button>
+        </div>
+        <p class="hint">ELIZA förstår ingenting — den matchar mönster och kastar tillbaka dina ord. Känn igen dig? Dagens chatbots har samma grundrecept, bara med triljoner parametrar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · MARKOV -->
+  <section class="slide" data-title="1950-tal · Markov">
+    <div class="era-chip">1950–80 · Sannolikhetens språk</div>
+    <h2>Markovkedjor: <span class="year">nästa ord är ett tärningskast</span></h2>
+    <p class="sub">Andrey Markovs kedjor (1906!) + Shannon-informationsteori (1948) gav receptet som fortfarande driver allt: <b style="color:var(--text)">titta på det som kom, gissa vad som kommer härnäst</b>. Övertygande nog för att imponera — men minnet räcker bara några ord bakåt.</p>
+    <div class="cols">
+      <div class="col card demo">
+        <h3>🎲 Bygg din egen Markov-bot</h3>
+        <button class="btn" id="markov-btn">Generera en mening</button>
+        <button class="btn ghost" id="markov-more">+ Vanligare ord</button>
+        <div id="markov-out" style="margin-top:14px"><span style="color:var(--muted)">Klicka på knappen — boten väljer varje ord bara utifrån det föregående…</span></div>
+        <p class="hint">Lägg märke till hur texten <i>låter</i> svenskt men tappar tråden. Modellen har inget minne, ingen mening — bara statistik. För att fixa det behövdes mer minne. Mycket mer.</p>
+      </div>
+      <div class="col">
+        <ul class="facts">
+          <li><b>1957</b> — Noam Chomsky: språket har <b>grammatik</b>, inte bara frekvenser</li>
+          <li><b>1980-tal</b> — Expertsystem med handskrivna regler: tusentals “om–då”-regler, bruten dröm</li>
+          <li><b>1986</b> — Backpropagation gör <b>neurala nätverk</b> träningsbara igen</li>
+          <li><b>1989/1997</b> — LeCuns CNN läser siffror; <b>LSTM</b> ger nätverket långtidsminne</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · WORD2VEC -->
+  <section class="slide" data-title="2013 · word2vec">
+    <div class="era-chip">2013 · Ord blir geometri</div>
+    <h2>word2vec: <span class="year">kung − man + kvinna = ?</span></h2>
+    <p class="sub">Mikolovs genombrott: trän ett litet nätverk att förutsäga ord i sammanhang, och betydelser <b style="color:var(--text)">tvingas in i ett rumsgeometri</b> där relationer blir riktningar. För första gången kunde maskiner räkna med <i>betydelser</i>.</p>
+    <div class="cols">
+      <div class="col card demo">
+        <h3>🧮 Vektoraritets-labb</h3>
+        <canvas id="w2v-canvas" width="560" height="360"></canvas>
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap">
+          <button class="btn" id="w2v-king">kung − man + kvinna = ?</button>
+          <button class="btn" id="w2v-paris">Paris − Frankrike + Sverige = ?</button>
+          <button class="btn ghost" id="w2v-reset">Reset</button>
+        </div>
+        <p class="hint" id="w2v-status">Klicka på en ekvation och se vektorn simma genom rymden mot sitt närmaste grannord.</p>
+      </div>
+      <div class="col">
+        <ul class="facts">
+          <li>Ordbeteckningar tränas bara på <b>vilka ord som förekommer bredvid varandra</b></li>
+          <li>“man är till kung som kvinna är till ___” blir bokstavligen <b>addition av pilar</b></li>
+          <li>Samma år, <b>2014: GAN:er</b> (Goodfellow) låter två nätverk tävla — en förfalskare mot en detektiv</li>
+          <li>GAN gav AI:n förmågan som imponerade mest på allmänheten: <b>att drömma bilder</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · GAN -->
+  <section class="slide" data-title="2014 · GAN">
+    <div class="era-chip">2014 · Maskiner som drömmer</div>
+    <h2>GAN: <span class="year">förfalskaren mot detektiven</span></h2>
+    <p class="sub">Två nätverk låses i en evig duell: <b style="color:var(--text)">Generatorn</b> skapar bilder från slumpmässiga tal (en “latent kod”), <b style="color:var(--text)">Diskriminatorn</b> försöker avslöja fejk. De driver varandra till allt skarpare förfalskningar.</p>
+    <div class="cols">
+      <div class="col card demo">
+        <h3>🎭 Latent utrymme — dra i reglagen</h3>
+        <div style="display:flex; gap:22px; align-items:center; flex-wrap:wrap; justify-content:center">
+          <svg id="gan-svg" viewBox="0 0 200 200"></svg>
+          <div style="flex:1; min-width:220px">
+            <div class="slider-box">
+              <label><span>Latent dimension z₁</span><span id="z1-val" class="mono">0.50</span></label>
+              <input type="range" id="z1" min="0" max="100" value="50">
+            </div>
+            <div class="slider-box">
+              <label><span>Latent dimension z₂</span><span id="z2-val" class="mono">0.50</span></label>
+              <input type="range" id="z2" min="0" max="100" value="50">
+            </div>
+            <button class="btn" id="gan-morph" style="margin-top:6px">🎬 Interpolera mellan två ansikten</button>
+          </div>
+        </div>
+        <p class="hint">Du håller just nu i en “kod” som generatorn avkodar till ett ansikte. Närliggande koder = liknande ansikten. Det var <b>this person does not exist</b>-magin från 2017–2019.</p>
+      </div>
+      <div class="col">
+        <ul class="facts">
+          <li><b>2014–2016</b> — pixlar blir ansikten, interiörer, “djupa drömmar”</li>
+          <li><b>2016</b> — AlphaGo slår Lee Sedol; världen märker att <b>inlärning slår regler</b></li>
+          <li><b>2017</b> — GAN kanske först gör <b>1024×1024 fotorealistiska</b> ansikten (Progressive GAN)</li>
+          <li>Men GAN:er är instabila, tränar länge och <b>kan bara göra en sak</b>: den bildtyp de tränats på</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · TRANSFORMER -->
+  <section class="slide" data-title="2017 · Transformer">
+    <div class="era-chip">2017 · Attention is all you need</div>
+    <h2>Transformern: <span class="year">alla ord tittar på alla</span></h2>
+    <p class="sub">Åtta Google-forskare skriver en artikel vars titel blev profetia. Istället för att läsa ord för ord (RNN/LSTM) beräknar <b style="color:var(--text)">self-attention</b> parallellt hur mycket varje ord ska bry sig om varenda annan. Plötsligt kunde modeller bli <b style="color:var(--text)">miljontals gånger större</b> — för maskinvaran kunde äntligen användas fullt ut.</p>
+    <div class="cols">
+      <div class="col card demo">
+        <h3>👁 Klicka på ett ord — se vad det “tittar på”</h3>
+        <div id="attn-tokens"></div>
+        <svg id="attn-svg"></svg>
+        <p class="hint" id="attn-expl">Välj ett ord. Bågarnas tjocklek visar hur mycket uppmärksamhet ordet ger de andra — det är så modellen förstår vad “som” syftar på.</p>
+      </div>
+      <div class="col">
+        <ul class="facts">
+          <li>Attention ger varje ord en viktad <b>kombination av alla andra ords innebörder</b></li>
+          <li>Multi-head = många “blickar” samtidigt: syntax, referenser, stilar…</li>
+          <li>Hela beräkningen parallelliseras → <b>skalar på tusentals GPU:er</b></li>
+          <li><b>2018</b> — receptet delas i två: <b>BERT</b> (förstå text) och <b>GPT-1</b> (skapa text)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · GPT-2/3 TOKENS -->
+  <section class="slide" data-title="2019–20 · GPT">
+    <div class="era-chip">2018–2020 · Språkmodellerna växer</div>
+    <h2>GPT: <span class="year">vara nästa-token-gissare, till perfection</span></h2>
+    <p class="sub">GPT:s enda superkraft: förutsäga nästa token. Men tränad på nästan hela internet — och skalad från 117 miljoner (GPT-1) till <b style="color:var(--text)">175 miljarder parametrar (GPT-3, 2020)</b> — började gissandet bete sig som förståelse. Prova själv: du är nu modellen.</p>
+    <div class="cols">
+      <div class="col card demo">
+        <h3>🔮 Du är nästa-token-prediktorn</h3>
+        <div class="ctx-line" id="tok-ctx"></div>
+        <div id="tok-bars"></div>
+        <button class="btn ghost small" id="tok-reset" style="margin-top:10px">↺ Börja om</button>
+        <p class="hint">Klicka på en av gissningarna och fortsätt meningens liv. Notera att du aldrig vet <i>sanningen</i> — bara vad som är <i>sannolikt</i>. Det är exakt så ChatGPT fungerar.</p>
+      </div>
+      <div class="col">
+        <ul class="facts">
+          <li><b>2019</b> — GPT-2: “för farlig för release” … i flera omgångar</li>
+          <li><b>2020</b> — GPT-3: few-shot-lärande utan omträning, bara <b>exempel i prompten</b></li>
+          <li><b>2020</b> — Scaling Laws (Kaplan): fler data + fler parametrar = förutsägbar förbättring</li>
+          <li><b>2021</b> — Codex: samma trick på <b>kod</b> → GitHub Copilot</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · SCALING -->
+  <section class="slide" data-title="2020 · Skalning">
+    <div class="era-chip">2018–2025 · Skalenlighetens lag</div>
+    <h2>Skalningskurvan: <span class="year">hårdvara blev strategi</span></h2>
+    <p class="sub">Upptäckten att förlust följer en jämn kurva när man skalar upp förvandlade AI-forskning till <b style="color:var(--text)">industriell ingenjörskonst</b>. Kapital, GPU:er och data blev den nya kompetensen.</p>
+    <div class="cols">
+      <div class="col card demo" style="max-width:640px">
+        <h3>📈 Parametrar i miljarder (log-skala)</h3>
+        <canvas id="scale-canvas" width="640" height="380"></canvas>
+        <p class="hint" style="text-align:center">~ = uppskattning, ej officiellt bekräftat. Kurvan visar 100 000×-ökning på 7 år.</p>
+      </div>
+      <div class="col" style="max-width:420px">
+        <ul class="facts">
+          <li><b>2022</b> — Chinchilla: modeller var <b>undertränade</b> — data är lika viktigt som storlek</li>
+          <li><b>2022</b> — RLHF: människor rangordnar svar → modellen <b>ställs in på att vara hjälpsam</b></li>
+          <li><b>2023–</b> — MoE: bara en del av nätverket används per token → billiga jättar</li>
+          <li><b>2024–</b> — <b>Inferenstid-skalkning</b>: låt modellen “tänka längre” i stället för att bara växa</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · 2022 CHATGPT -->
+  <section class="slide" data-title="2022 · ChatGPT">
+    <div class="era-chip">30 november 2022 · Klicket</div>
+    <h2>ChatGPT: <span class="year">världens snabbaste produkt</span></h2>
+    <p class="sub">Tekniken fanns redan — det nya var <b style="color:var(--text)">gränssnittet</b>: en chatt-låda utan manual. 100 miljoner användare på ~2 månader. Samma år släppte Stable Diffusion <b style="color:var(--text)">bildgenerering som open source</b>, gratis, på ditt eget grafikkort.</p>
+    <div class="cols">
+      <div class="col">
+        <ul class="facts">
+          <li><b>2022 aug</b> — Stable Diffusion: bilder i realtid för alla</li>
+          <li><b>2022 nov</b> — ChatGPT: 1 M användare på 5 dagar, <b>100 M på 2 månader</b></li>
+          <li><b>2023</b> — GPT-4 (multimodal), Claude, Llama 2 (open weights), Bard/Gemini</li>
+          <li><b>2023</b> — Prompt engineering blir yrke; skolor och företag skriver policyer i panik</li>
+        </ul>
+      </div>
+      <div class="col card demo">
+        <h3>🌫 Diffusion: från brus till bild</h3>
+        <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap; justify-content:center">
+          <canvas id="diff-canvas" width="112" height="112"></canvas>
+          <div style="flex:1; min-width:180px">
+            <div class="slider-box">
+              <label><span>Brus-nivå (den “t” i diffusionen)</span><span id="diff-t-val" class="mono">100%</span></label>
+              <input type="range" id="diff-t" min="0" max="100" value="100">
+            </div>
+            <button class="btn" id="diff-denoise" style="margin-top:8px">🪄 Denoisa stegvis</button>
+            <div id="diff-step">Steg 0/20 — ren brus</div>
+          </div>
+        </div>
+        <p class="hint">Diffusionsmodeller lär sig att ta bort <i>lite</i> brus om och om igen. 20–50 steg senare: en bild som aldrig funnits. Drag i reglaget för att se bruset “avslöja” motivet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · 2023-24 MULTIMODAL -->
+  <section class="slide" data-title="2023–24 · Multimodal">
+    <div class="era-chip">2023–2024 · Alla sinnen på en gång</div>
+    <h2>Multimodala modeller & <span class="year">agent-eran börjar</span></h2>
+    <p class="sub">Samme transformer, tränad på text + bilder + ljud + video + kod. Modellen kan nu <b style="color:var(--text)">se din skärmbild, lyssna på din röst och kalla på verktyg</b>. Fokus flyttas från “vad den säger” till “vad den gör”.</p>
+    <div class="cols">
+      <div class="col">
+        <ul class="facts">
+          <li><b>2023</b> — GPT-4V ser bilder; Whisper gör tal till text i realtid</li>
+          <li><b>2024</b> — Sora (video), Suno (musik), “her”-aktiga röstassistenter</li>
+          <li><b>2024</b> — <b>RAG</b> + funktionsanrop: modellen slår upp fakta och använder API:er</li>
+          <li><b>2024</b> — Open weights exploderar: Llama 3, Mistral, Qwen — toppmodeller utanför labben</li>
+          <li><b>2024</b> — AI agenter läser, klickar, kodar: från svarande till <b>handlande</b></li>
+        </ul>
+      </div>
+      <div class="col card">
+        <h3>🗣 En dag i 2024, komprimerad</h3>
+        <div class="mono" style="font-size:13.5px; line-height:2.1; color:#cdd4e0">
+          <div>📷 <span style="color:var(--accent2)">bild in</span> → “Vad är felet i denna stack trace?”</div>
+          <div>🎤 <span style="color:var(--accent2)">röst in</span> → mötessammanfattning på 4 språk</div>
+          <div>🛠 <span style="color:var(--accent3)">tool call</span> → söker databasen → citerar källor</div>
+          <div>🤖 <span style="color:var(--accent3)">agent</span> → skriver kod → kör tester → öppnar PR</div>
+          <div style="color:var(--muted); margin-top:8px">…och människan granskar, godkänner, lär den.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · 2025 RESONEMANG -->
+  <section class="slide" data-title="2025 · Resonemang">
+    <div class="era-chip">2025 · Idag</div>
+    <h2>Resonemangsmodeller: <span class="year">att tänka innan man svarar</span></h2>
+    <p class="sub">Nästa skalaxel: <b style="color:var(--text)">inferenstid</b>. Modellen får generera ett långt tanke-spår — testa strategier, kontrollera sig själv, backa — innan den svarar. Resultat: guldmedaljnivå på matteolympiader och tävlingsprogrammering.</p>
+    <div class="cols">
+      <div class="col">
+        <ul class="facts">
+          <li><b>2024 sep</b> — o1: “chain-of-thought” vid inferenstid ger nya toppresultat</li>
+          <li><b>2025</b> — öppna resonemangsmodeller (t.ex. DeepSeek-R1) visar att <b>tekniken sprider sig globalt</b></li>
+          <li>RL på verifierbara uppgifter (matte, kod) <b>utan mänskliga exempel</b></li>
+          <li>Modeller <b>använder datorer</b>: terminal, webbläsare, filsystem — AI som kollega, inte chatt</li>
+        </ul>
+      </div>
+      <div class="col card">
+        <h3>⚖️ Samma resa, nya frågor</h3>
+        <ul class="facts">
+          <li>Hallucinationer är inte buggar — de är <b>sannolikhetsmaskinens natur</b></li>
+          <li>Upphovsrätt, energi, bias: tekniska problem blev <b>samhällsfrågor</b></li>
+          <li>EU:s AI-act (2024) — första stora regleringen</li>
+          <li>Frågan har skiftat från Turings <i>“kan den tänka?”</i> till <i>“vad ska vi låta den göra?”</i></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 · MÖNSTRET -->
+  <section class="slide" data-title="Mönstret">
+    <div class="era-chip">✦ Det stora mönstret</div>
+    <h2>75 år, <span class="year">en enda idé som växer</span></h2>
+    <p class="sub">Varje genombrott var inte en ny uppfinning — det var <b style="color:var(--text)">samma idé, mindre flaskhals</b>. Ta bort dem en i taget:</p>
+    <div class="cols" style="max-width:900px">
+      <div class="col card" style="text-align:center">
+        <h3>1950–2010</h3>
+        <div style="font-size:16px; line-height:2">Idén fanns<br><span style="color:var(--muted)">men datorkraften saknades</span></div>
+      </div>
+      <div class="col card" style="text-align:center">
+        <h3>2012–2016</h3>
+        <div style="font-size:16px; line-height:2">Kraften fanns<br><span style="color:var(--muted)">men arkitekturen skalade inte</span></div>
+      </div>
+      <div class="col card" style="text-align:center">
+        <h3>2017–2021</h3>
+        <div style="font-size:16px; line-height:2">Skalan fanns<br><span style="color:var(--muted)">men gränssnittet saknades</span></div>
+      </div>
+      <div class="col card" style="text-align:center; border-color:rgba(124,108,255,.5)">
+        <h3>2022–nu</h3>
+        <div style="font-size:16px; line-height:2">Gränssnittet fanns<br><span style="color:var(--muted)">…och världen förändrades på 60 dagar</span></div>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:26px">Nästa flaskhals är inte teknikens. Det är <b style="color:var(--text)">våra val</b>: vad vi bygger, vem som får tillgång, och vad vi litar på en sannolikhetsmaskin med.</p>
+  </section>
+
+  <!-- 13 · SLUT -->
+  <section class="slide" data-title="Slut · Din tur">
+    <div class="era-chip">✦ Slutstasjon</div>
+    <h1 style="font-size:clamp(30px,4.5vw,56px)">Du har kommit från <span class="grad">1950 till idag</span></h1>
+    <p class="sub">Du har chattat med 1966, rullat tärningar med 1950-talet, räknat vektorer, kramat ett latent utrymme, varit en transformer och denoiserat brus. Hoppa tillbaka var du vill:</p>
+    <div id="replay-eras"></div>
+    <p class="sub" style="margin-top:34px; font-style:italic">“Kan maskiner tänka?” var fel fråga.<br>Rätt blev: <b style="color:var(--text)">vad gör vi med maskiner som skapar?</b></p>
+  </section>
+
+</div>
+
+<div class="kbd-hint" id="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> bläddra · <kbd>Home</kbd> start · <kbd>End</kbd> slut</div>
+
+<div id="navbar">
+  <button class="navbtn" id="nav-prev" title="Föregående (←)">←</button>
+  <div id="dots"></div>
+  <button class="navbtn" id="nav-next" title="Nästa (→)">→</button>
+  <div id="counter">1 / 13</div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   NAVIGATION
+============================================================ */
+const slides = Array.from(document.querySelectorAll(".slide"));
+const dotsBox = document.getElementById("dots");
+const counter = document.getElementById("counter");
+const progress = document.getElementById("progress");
+const inited = new Set();
+let cur = 0;
+
+slides.forEach((s, i) => {
+  const d = document.createElement("button");
+  d.className = "dot";
+  d.innerHTML = '<span class="tip">' + s.dataset.title + "</span>";
+  d.addEventListener("click", () => go(i));
+  dotsBox.appendChild(d);
+});
+const dots = Array.from(dotsBox.children);
+
+// replay buttons on last slide
+const replay = document.getElementById("replay-eras");
+slides.forEach((s, i) => {
+  if (i === 0 || i === slides.length - 1) return;
+  const b = document.createElement("button");
+  b.className = "era-btn";
+  b.textContent = s.dataset.title;
+  b.addEventListener("click", () => go(i));
+  replay.appendChild(b);
+});
+
+function go(n) {
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  if (n === cur) return;
+  slides[cur].classList.toggle("prev", n > cur);
+  slides[cur].classList.remove("active");
+  cur = n;
+  slides[cur].classList.add("active");
+  dots.forEach((d, i) => d.classList.toggle("on", i === cur));
+  counter.textContent = (cur + 1) + " / " + slides.length;
+  progress.style.width = ((cur) / (slides.length - 1) * 100) + "%";
+  initSlide(cur);
+}
+function initSlide(i) {
+  if (inited.has(i)) return;
+  inited.add(i);
+  const f = slideInits[i];
+  if (f) setTimeout(f, 250);
+}
+slides[0].classList.add("active");
+dots[0].classList.add("on");
+counter.textContent = "1 / " + slides.length;
+
+document.getElementById("nav-next").addEventListener("click", () => go(cur + 1));
+document.getElementById("nav-prev").addEventListener("click", () => go(cur - 1));
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(cur + 1); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur - 1); }
+  else if (e.key === "Home") go(0);
+  else if (e.key === "End") go(slides.length - 1);
+});
+// swipe
+let tx = null;
+document.addEventListener("touchstart", e => tx = e.touches[0].clientX, { passive: true });
+document.addEventListener("touchend", e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1));
+  tx = null;
+}, { passive: true });
+setTimeout(() => { document.getElementById("kbd-hint").style.opacity = 0; }, 9000);
+
+/* ============================================================
+   SLIDE 2 · ELIZA
+============================================================ */
+function elizaReply(raw) {
+  const t = raw.toLowerCase().replace(/[.!?]+$/,"").trim();
+  const you = t.replace(/\bjag\b/i, "du").replace(/\bmin\b/i, "din").replace(/\bmitt\b/i, "ditt").replace(/\bmig\b/i,"dig");
+  const rules = [
+    [/^(hej|hallå|tja|hejsan)/, "Hej. Vad skulle du vilja prata om idag?"],
+    [/\bjag (känner|mår)\b(.*)/, (m) => "Hur länge har du känt dig" + m[2].replace(/\s*\b(mig|dig)\b\s*/g, " ").replace(/\s+/g," ").trim() + "?"],
+    [/\bjag är\b(.*)/, (m) => "Hur länge har du varit" + m[1] + "?"],
+    [/\bjag kan inte\b(.*)/, (m) => "Vad tror du hindrar dig från att" + m[1] + "?"],
+    [/\bför att\b(.*)/, (m) => "Vilka andra skäl finns det" + m[1] + "?"],
+    [/\bjag borde\b(.*)/, (m) => "Säg — varför *borde* du" + m[1] + "?"],
+    [/\bdu\b/, "Varför bryr du dig om hur jag mår?"],
+    [/\bmamma|pappa|familj\b/, "Berätta mer om din familj."],
+    [/\bdator|maskin|robot|ai\b/, "Tror du maskiner kan hjälpa människor att må bättre?"],
+    [/^(nej|ja)$/, "Varför är du så " + (t === "nej" ? "negativ" : "ensig") + " just nu?"],
+  ];
+  for (const [re, fn] of rules) {
+    const m = t.match(re);
+    if (m) return typeof fn === "function" ? fn(m) : fn;
+  }
+  const fallbacks = [
+    'Berätta mer om "' + (you.split(" ").slice(-2).join(" ") || "det där") + '".',
+    "Varför säger du det just nu?",
+    "Jag förstår. Och hur känns det?",
+    "Vad skulle hända om det var tvärtom?",
+    "Kan du utveckla det?"
+  ];
+  return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+}
+function elizaAdd(text, who) {
+  const log = document.getElementById("eliza-log");
+  const b = document.createElement("div");
+  b.className = "bubble " + who;
+  b.textContent = (who === "bot" ? "ELIZA: " : "") + text;
+  log.appendChild(b);
+  log.scrollTop = log.scrollHeight;
+}
+const slideInits = [];
+slideInits[1] = function () {
+  const input = document.getElementById("eliza-in");
+  const send = () => {
+    const v = input.value.trim();
+    if (!v) return;
+    elizaAdd(v, "user");
+    input.value = "";
+    setTimeout(() => elizaAdd(elizaReply(v), "bot"), 420 + Math.random() * 500);
+  };
+  document.getElementById("eliza-send").addEventListener("click", send);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+  elizaAdd("Hej. Jag är ELIZA — en simulation av en rogeriansk terapeut, byggd 1966. Vad vill du prata om?", "bot");
+};
+
+/* ============================================================
+   SLIDE 3 · MARKOV
+============================================================ */
+const markovCorpus = [
+  "språkmodeller förutsäger nästa ord utifrån tidigare ord i texten",
+  "en språkmodell lär sig mönster från enorma mängder text och förutsäger nästa ord",
+  "neurala nätverk lär sig mönster i data genom att justera miljontals vikter",
+  "en transformer bearbetar alla ord samtidigt med hjälp av attention",
+  "attention låter modellen fokusera på de ord som betyder mest just nu",
+  "stora språkmodeller förutsäger nästa ord och låter därmed förvillande smarta ut",
+  "maskiner lär sig språk genom att gissa nästa ord miljontals gånger",
+  "generativa modeller skapar ny text bilder och ljud utifrån mönster de lärt sig",
+  "en generativ modell skapar nytt utifrån mönster i träningsdata",
+  "människor lär sig språk genom att lyssna läsa och prata varje dag"
+];
+let markovBigrams = null;
+function buildBigrams() {
+  markovBigrams = {};
+  markovCorpus.forEach(s => {
+    const w = s.split(" ");
+    for (let i = 0; i < w.length - 1; i++) {
+      (markovBigrams[w[i]] = markovBigrams[w[i]] || []).push(w[i + 1]);
+    }
+  });
+}
+function markovGenerate(favor) {
+  if (!markovBigrams) buildBigrams();
+  const words = Object.keys(markovBigrams);
+  let w = favor && Math.random() < 0.65 ? favor : words[Math.floor(Math.random() * words.length)];
+  const out = [w];
+  for (let i = 0; i < 13; i++) {
+    const next = markovBigrams[w];
+    if (!next) break;
+    w = next[Math.floor(Math.random() * next.length)];
+    out.push(w);
+  }
+  return out;
+}
+slideInits[2] = function () {
+  const out = document.getElementById("markov-out");
+  const paint = (arr) => {
+    out.innerHTML = arr.map(w => '<span class="w hl">' + w + "</span>").join(" ");
+    setTimeout(() => out.querySelectorAll(".w").forEach(s => s.classList.remove("hl")), 900);
+  };
+  document.getElementById("markov-btn").addEventListener("click", () => paint(markovGenerate()));
+  document.getElementById("markov-more").addEventListener("click", () => {
+    // pick a word that has many followers => more "probable" branch
+    let best = null, bestN = -1;
+    for (let i = 0; i < 25; i++) {
+      const w = markovGenerate()[0];
+      const n = (markovBigrams[w] || []).length;
+      if (n > bestN) { bestN = n; best = w; }
+    }
+    paint(markovGenerate(best));
+  });
+};
+
+/* ============================================================
+   SLIDE 4 · WORD2VEC
+============================================================ */
+slideInits[3] = function () {
+  const cv = document.getElementById("w2v-canvas"), ctx = cv.getContext("2d");
+  const P = { // hand-crafted 2D "embedding space"
+    man:[.18,.62], kvinna:[.80,.62], kung:[.30,.24], drottning:[.88,.24],
+    prins:[.26,.44], prinsessa:[.84,.44],
+    frankrike:[.62,.86], sverige:[.24,.86], paris:[.70,.78], stockholm:[.32,.78]
+  };
+  const accents = { man:"#7c6cff", kvinna:"#7c6cff", kung:"#22d3ee", drottning:"#22d3ee", prins:"#22d3ee", prinsessa:"#22d3ee", frankrike:"#f472b6", paris:"#f472b6", sverige:"#f472b6", stockholm:"#f472b6" };
+  let anim = null, result = null;
+  const toPx = ([x,y]) => [40 + x*(cv.width-90), 30 + y*(cv.height-70)];
+  function drawArrow(a, b, t, color) {
+    const [x1,y1] = toPx(P[a]), [x2,y2] = toPx(P[b]);
+    const x = x1+(x2-x1)*t, y = y1+(y2-y1)*t;
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x,y); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x,y,4.5,0,7); ctx.fill();
+  }
+  function draw() {
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for (const [w,p] of Object.entries(P)) {
+      const [x,y] = toPx(p);
+      const hl = result === w;
+      ctx.beginPath(); ctx.arc(x,y,hl?8:5.5,0,7);
+      ctx.fillStyle = accents[w] || "#94a3b8"; ctx.fill();
+      if (hl) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); ctx.shadowColor = "#fff"; ctx.shadowBlur = 14; ctx.fill(); ctx.shadowBlur = 0; }
+      ctx.fillStyle = hl ? "#fff" : "#c9d1e0";
+      ctx.font = (hl ? "bold " : "") + "13px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(w, x, y - 12);
+    }
+  }
+  function run(a, b, c, guess) {
+    cancelAnimationFrame(anim); result = null;
+    const start = performance.now(), dur = 1600;
+    const status = document.getElementById("w2v-status");
+    status.innerHTML = "Beräknar: <b class='mono'>" + a + " − " + b + " + " + c + "</b> → söker närmaste granne…";
+    (function step() {
+      const t = Math.min(1, (performance.now() - start) / dur);
+      draw();
+      const e = t < .5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+      drawArrow(a, c, e, "rgba(124,108,255,.9)");
+      if (e > .35) drawArrow(b, guess, (e-.35)/.65, "rgba(34,211,238,.9)");
+      if (t < 1) { anim = requestAnimationFrame(step); }
+      else {
+        result = guess; draw();
+        status.innerHTML = "<b class='mono'>" + a + " − " + b + " + " + c + "</b> ≈ <b style='color:var(--good)'>" + guess + "</b> — vektorn landade närmast <b>" + guess + "</b> i rummet. Inga regler, bara geometri.";
+      }
+    })();
+  }
+  document.getElementById("w2v-king").addEventListener("click", () => run("kung","man","kvinna","drottning"));
+  document.getElementById("w2v-paris").addEventListener("click", () => run("paris","frankrike","sverige","stockholm"));
+  document.getElementById("w2v-reset").addEventListener("click", () => { cancelAnimationFrame(anim); result = null; document.getElementById("w2v-status").textContent = "Klicka på en ekvation och se vektorn simma genom rymden mot sitt närmaste grannord."; draw(); });
+  draw();
+};
+
+/* ============================================================
+   SLIDE 5 · GAN latent space
+============================================================ */
+slideInits[4] = function () {
+  const svg = document.getElementById("gan-svg");
+  const NS = "http://www.w3.org/2000/svg";
+  const z1 = document.getElementById("z1"), z2 = document.getElementById("z2");
+  const v1 = document.getElementById("z1-val"), v2 = document.getElementById("z2-val");
+  let a1 = +z1.value, a2 = +z2.value, animId = null;
+
+  function render(p1, p2) {
+    const t1 = p1/100, t2 = p2/100;
+    const faceW = 86 + t1*36;
+    const faceH = 100 + (1-t1)*22;
+    const cx = 100, cy = 96;
+    const skinHue = 260 + t1*80;         // purple → cyan-ish
+    const eyeDX = 20 + t2*22;
+    const eyeY = cy - 16 + (1-t2)*8;
+    const eyeR = 5 + t1*5;
+    const browTilt = (t2-.5)*22;
+    const mouthW = 22 + t1*20;
+    const mouthCurve = (t2-.5)*46;
+    const hairY = cy - faceH/2;
+    svg.innerHTML =
+      '<ellipse cx="100" cy="150" rx="'+faceW*0.7+'" ry="12" fill="rgba(0,0,0,.35)"/>' +
+      '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+faceW/2+'" ry="'+faceH/2+'" fill="hsl('+skinHue+',45%,'+(38+t1*14)+'%)"/>' +
+      '<path d="M '+(cx-faceW/2)+' '+hairY+' Q '+cx+' '+(hairY-34)+' '+(cx+faceW/2)+' '+hairY+' L '+(cx+faceW/2)+' '+(hairY+14)+' Q '+cx+' '+(hairY-4)+' '+(cx-faceW/2)+' '+(hairY+14)+' Z" fill="hsl('+(280+t2*40)+',50%,30%)"/>' +
+      '<ellipse cx="'+(cx-eyeDX)+'" cy="'+eyeY+'" rx="'+eyeR+'" ry="'+(eyeR*1.15)+'" fill="#0d1120"/><ellipse cx="'+(cx+eyeDX)+'" cy="'+eyeY+'" rx="'+eyeR+'" ry="'+(eyeR*1.15)+'" fill="#0d1120"/>' +
+      '<circle cx="'+(cx-eyeDX+eyeR*0.35)+'" cy="'+(eyeY-eyeR*0.3)+'" r="'+(eyeR*0.32)+'" fill="#fff"/><circle cx="'+(cx+eyeDX+eyeR*0.35)+'" cy="'+(eyeY-eyeR*0.3)+'" r="'+(eyeR*0.32)+'" fill="#fff"/>' +
+      '<line x1="'+(cx-eyeDX-9)+'" y1="'+(eyeY-11+browTilt)+'" x2="'+(cx-eyeDX+9)+'" y2="'+(eyeY-13-browTilt)+'" stroke="#0d1120" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<line x1="'+(cx+eyeDX-9)+'" y1="'+(eyeY-13+browTilt)+'" x2="'+(cx+eyeDX+9)+'" y2="'+(eyeY-11-browTilt)+'" stroke="#0d1120" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<path d="M '+(cx-mouthW/2)+' '+(cy+22)+' Q '+cx+' '+(cy+22+mouthCurve)+' '+(mouthW/2+cx)+' '+(cy+22)+'" stroke="#0d1120" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    v1.textContent = (t1).toFixed(2); v2.textContent = (t2).toFixed(2);
+  }
+  function upd() { render(+z1.value, +z2.value); }
+  z1.addEventListener("input", upd);
+  z2.addEventListener("input", upd);
+  document.getElementById("gan-morph").addEventListener("click", () => {
+    cancelAnimationFrame(animId);
+    const s1 = +z1.value, s2 = +z2.value;
+    const e1 = Math.random()*100, e2 = Math.random()*100;
+    const start = performance.now();
+    (function step() {
+      const t = Math.min(1, (performance.now() - start)/2000);
+      const e = t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+      const p1 = s1+(e1-s1)*e, p2 = s2+(e2-s2)*e;
+      z1.value = p1; z2.value = p2; render(p1, p2);
+      if (t < 1) animId = requestAnimationFrame(step);
+    })();
+  });
+  render(a1, a2);
+};
+
+/* ============================================================
+   SLIDE 6 · ATTENTION
+============================================================ */
+slideInits[5] = function () {
+  const toks = ["Katten","som","jagade","musen","sov","gott","igår","kväll"];
+  // hand-crafted attention rows (weights from each token)
+  const W = {
+    "Katten": [0,.15,.4,.1,.9,.5,.2,.3],
+    "som":    [.9,0,.8,.3,.1,.1,.05,.05],
+    "jagade": [.8,.3,0,.9,.05,.05,0,.1],
+    "musen":  [.3,.1,.9,0,.05,.1,.05,.1],
+    "sov":    [.9,.15,.1,.1,0,.6,.4,.6],
+    "gott":   [.5,.05,.05,.1,.85,0,.2,.3],
+    "igår":   [.4,.05,.05,.1,.6,.3,0,.8],
+    "kväll":  [.3,.05,.05,.1,.5,.3,.85,0]
+  };
+  const box = document.getElementById("attn-tokens");
+  const svg = document.getElementById("attn-svg");
+  const expl = document.getElementById("attn-expl");
+  const notes = {
+    "Katten": "”sov” vet genom attention att det är katten som sover — inte musen.",
+    "som": "”som” riktar nästan all uppmärksamhet mot Katten och jagade: det binder relativsatsen.",
+    "jagade": "Verbena hittar varandra: jagade → musen, men tittar också tillbaka på katten.",
+    "musen": "”musen” vet att det är jagade som gäller — objektet hittar sitt verb.",
+    "sov": "Huvudverbet samlar vem (Katten), hur (gott) och när (igår, kväll).",
+    "gott": "adverbet förstärker det den hör ihop med: sov.",
+    "igår": "tidsadverbet tittar mest på kväll — ihop bildar de “igår kväll”.",
+    "kväll": "och kväll tittar tillbaka på igår. Två ord, en betydelse."
+  };
+  const els = toks.map(t => {
+    const d = document.createElement("div");
+    d.className = "attn-tok"; d.textContent = t;
+    box.appendChild(d);
+    return d;
+  });
+  const positions = () => els.map(el => {
+    const r = el.getBoundingClientRect(), s = svg.getBoundingClientRect();
+    return { x: r.left - s.left + r.width/2, y: 0, top: r.top - s.bottom };
+  });
+  function show(i) {
+    els.forEach((el,j) => el.classList.toggle("sel", j === i));
+    const row = W[toks[i]];
+    const max = Math.max(...row);
+    const ps = positions();
+    svg.innerHTML = "";
+    els.forEach((el, j) => {
+      if (j === i) return;
+      const w = row[j] / max;
+      el.style.opacity = 0.35 + 0.65 * (0.3 + 0.7*w);
+      el.style.borderColor = w > .8 ? "rgba(34,211,238,.7)" : "rgba(255,255,255,.18)";
+      const th = 1 + w*7;
+      const x1 = ps[i].x, x2 = ps[j].x;
+      const lift = Math.min(Math.abs(x2-x1)*.45, 95);
+      const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+      p.setAttribute("d", "M "+x1+" 8 Q "+((x1+x2)/2)+" "+(-lift)+" "+x2+" 8");
+      p.setAttribute("fill","none");
+      p.setAttribute("stroke", w > .8 ? "#22d3ee" : "rgba(124,108,255,.85)");
+      p.setAttribute("stroke-width", th);
+      p.setAttribute("opacity", .25 + .75*w);
+      p.setAttribute("stroke-linecap","round");
+      svg.appendChild(p);
+    });
+    expl.innerHTML = "<b>" + toks[i] + "</b> → " + notes[toks[i]];
+  }
+  els.forEach((el, i) => el.addEventListener("click", () => show(i)));
+  svg.getBoundingClientRect();
+  show(4);
+};
+
+/* ============================================================
+   SLIDE 7 · NEXT TOKEN
+============================================================ */
+slideInits[6] = function () {
+  const tree = {
+    ctx: [],
+    root: {
+      toks: [["dag",30],["sommar",22],["kväll",16],["morgon",12],["augusti",10],["november",10]]
+    },
+    chains: {
+      "dag": [["har",28],["i",24],["när",16],[".",18]],
+      "sommar": [["har",28],["i",20],["kvällar",16],[".",18]],
+      "kväll": [["har",28],["i",22],[".",20]],
+      "morgon": [["har",26],["i",22],["vaknar",14],[".",18]],
+      "augusti": [["har",30],["är",24],["regnet",14],[".",18]],
+      "november": [["har",30],["är",24],["mörkret",14],[".",18]],
+      "har": [["många",20],["fjällen",18],["långa",14],["mycket",12],["fyra",10]],
+      "i": [["sommar",25],["dag",20],["norr",15],["maj",10]],
+      "när": [["regnet",30],["solen",24],["mörkret",14],[".",16]],
+      "regnet": [["kommer",32],["faller",26],["slutar",14],[".",16]],
+      "solen": [["kommer",32],["skiner",26],["väntar",14],[".",16]],
+      "mörkret": [["kommer",34],["faller",24],[".",18]],
+      "vaknar": [["staden",40],["fåglarna",26],[".",18]],
+      "fjällen": [["glittrar",40],["kallar",22],["väntar",14]],
+      "långa": [["vinterkvällar",40],["stränder",22],["effekter",12]],
+      "mycket": [["regn",40],["kaffe",25],["talang",12]],
+      "fyra": [["årstider",55],["väderstreck",20]],
+      "kvällar": [["i",30],["har",22],[".",22]],
+      "glittrar": [["i",34],["av",24],[".",20]],
+      "kallar": [["i",34],["mot",24],[".",20]],
+      "väntar": [["på",40],["i",22],[".",20]],
+      "vinterkvällar": [["i",34],["har",22],[".",22]],
+      "stränder": [["i",34],["har",22],[".",22]],
+      "effekter": [["på",40],["i",20],[".",20]],
+      "regn": [["i",32],["över",24],[".",20]],
+      "kaffe": [["i",32],["på",22],[".",22]],
+      "talang": [["i",32],["här",22],[".",22]],
+      "årstider": [["i",34],["har",22],[".",22]],
+      "väderstreck": [["i",34],["har",22],[".",22]],
+      "kommer": [["att",40],["tillbaka",26],["snart",16]],
+      "att": [["regna",40],["bli",26],["ske",14]],
+      "tillbaka": [["i",34],["snart",22],[".",22]],
+      "snart": [["i",32],[".",28]],
+      "regna": [["i",34],["över",22],[".",22]],
+      "bli": [["i",34],["annorlunda",22],[".",22]],
+      "ske": [["i",34],[".",28]],
+      "faller": [["i",34],["över",22],[".",22]],
+      "slutar": [["i",34],["snart",22],[".",22]],
+      "skiner": [["i",34],["över",22],[".",22]],
+      "staden": [["i",34],["har",22],[".",22]],
+      "fåglarna": [["i",34],["har",22],[".",22]]
+    },
+    ends: [[".",60],[" … igen.",25],[" ( och så vidare )",15]]
+  };
+  const ctxBox = document.getElementById("tok-ctx");
+  const barsBox = document.getElementById("tok-bars");
+  let seq = [];
+  function renderCtx() {
+    ctxBox.innerHTML = "";
+    seq.forEach((t, i) => {
+      const d = document.createElement("div");
+      d.className = "tok" + (i > 0 ? " gen" : "");
+      d.textContent = t;
+      ctxBox.appendChild(d);
+    });
+    if (!seq.length) {
+      const d = document.createElement("div");
+      d.className = "tok"; d.style.opacity = .6;
+      d.textContent = "En regnig";
+      ctxBox.appendChild(d);
+    }
+  }
+  function candidates() {
+    if (!seq.length) return tree.root.toks.map(([t,p]) => [t,p]);
+    const last = seq[seq.length - 1];
+    if (seq.length >= 7) return tree.ends;
+    return tree.chains[last] || tree.ends;
+  }
+  function renderBars() {
+    const cands = candidates();
+    const total = cands.reduce((s,[,p]) => s+p, 0);
+    barsBox.innerHTML = "";
+    cands.forEach(([t,p]) => {
+      const pct = Math.round(p/total*100);
+      const row = document.createElement("div");
+      row.className = "bar-row";
+      row.innerHTML = '<div class="bar-label mono">' + t.trim() + '</div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>' +
+        '<div class="bar-pct">' + pct + '%</div>';
+      row.addEventListener("click", () => pick(t));
+      barsBox.appendChild(row);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        row.querySelector(".bar-fill").style.width = Math.max(4, pct) + "%";
+      }));
+    });
+  }
+  function pick(t) {
+    seq.push(t.trim().startsWith(" ") ? t.trim() : t);
+    renderCtx(); renderBars();
+  }
+  document.getElementById("tok-reset").addEventListener("click", () => { seq = []; renderCtx(); renderBars(); });
+  renderCtx(); renderBars();
+};
+
+/* ============================================================
+   SLIDE 8 · SCALING CHART
+============================================================ */
+slideInits[7] = function () {
+  const cv = document.getElementById("scale-canvas"), ctx = cv.getContext("2d");
+  const data = [
+    [2018.0, 0.117, "GPT-1", false], [2018.6, 0.34, "BERT", false],
+    [2019.1, 1.5, "GPT-2", false], [2020.4, 175, "GPT-3", false],
+    [2021.8, 280, "Gopher", false], [2022.3, 540, "PaLM", false],
+    [2023.2, 1700, "GPT-4 ~", true], [2024.3, 2000, "frontier ~", true],
+    [2025.3, 2500, "idag ~", true]
+  ];
+  const PAD = { l: 58, r: 18, t: 20, b: 34 };
+  const x = yr => PAD.l + (yr - 2017.7) / (2025.9 - 2017.7) * (cv.width - PAD.l - PAD.r);
+  const y = v => {
+    const lo = Math.log10(0.1), hi = Math.log10(3000);
+    return cv.height - PAD.b - (Math.log10(v) - lo) / (hi - lo) * (cv.height - PAD.t - PAD.b);
+  };
+  const start = performance.now();
+  function draw() {
+    const t = Math.min(1, (performance.now() - start) / 1800);
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.font = "11px -apple-system, sans-serif";
+    // gridlines
+    ctx.fillStyle = "#8b94a7"; ctx.textAlign = "right";
+    [0.1, 1, 10, 100, 1000].forEach(v => {
+      const yy = y(v);
+      ctx.strokeStyle = "rgba(255,255,255,.07)";
+      ctx.beginPath(); ctx.moveTo(PAD.l, yy); ctx.lineTo(cv.width-PAD.r, yy); ctx.stroke();
+      ctx.fillText(v >= 1 ? v + " M" : v, PAD.l - 8, yy + 4);
+    });
+    ctx.textAlign = "center";
+    for (let yr = 2018; yr <= 2025; yr++) ctx.fillText(yr, x(yr), cv.height - PAD.b + 18);
+    // curve through points
+    const shown = data.filter((_,i) => i / (data.length-1) <= t + 0.001);
+    if (shown.length > 1) {
+      ctx.strokeStyle = "rgba(124,108,255,.65)"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      shown.forEach(([yr,v],i) => i ? ctx.lineTo(x(yr), y(v)) : ctx.moveTo(x(yr), y(v)));
+      ctx.stroke();
+    }
+    // points
+    data.forEach(([yr,v,label,est], i) => {
+      if (i / (data.length-1) > t + 0.001) return;
+      const px = x(yr), py = y(v);
+      const appear = Math.min(1, Math.max(0, (t - i/(data.length-1)) * (data.length-1) * 3));
+      ctx.beginPath(); ctx.arc(px, py, 5*appear, 0, 7);
+      ctx.fillStyle = est ? "#f472b6" : "#22d3ee"; ctx.fill();
+      if (label) {
+        ctx.fillStyle = "rgba(232,236,244," + (0.9*appear) + ")";
+        ctx.font = "bold 11px -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        const ly = py < 60 ? py + 20 : py - 12;
+        ctx.fillText(label, px, ly);
+      }
+    });
+    if (t < 1) requestAnimationFrame(draw);
+  }
+  draw();
+};
+
+/* ============================================================
+   SLIDE 9 · DIFFUSION
+============================================================ */
+slideInits[8] = function () {
+  const cv = document.getElementById("diff-canvas");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const img = ctx.createImageData(W, H);
+  // procedural "landscape": sky gradient, sun, mountains, water
+  function target() {
+    const d = img.data;
+    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+      let r,g,b;
+      if (py < 52) { const t = py/52; r = 30+t*40; g = 40+t*70; b = 90+t*120; }
+      else if (py < 62) { r = 250; g = 170; b = 90; }
+      else if (py < 78) { const m = 78 + Math.sin(px*.22)*8 + Math.sin(px*.07)*10;
+        if (py < m) { r = 60; g = 55; b = 95; } else { r = 25; g = 55; b = 80; } }
+      else { const t = (py-78)/(H-78); r = 20+t*10; g = 70+t*30; b = 110+t*40; }
+      // sun glow
+      const ds = Math.hypot(px-84, py-56);
+      if (ds < 16) { r = Math.min(255, r+140); g = Math.min(255, g+120); b = Math.min(255, b+40); }
+      const i = (py*W+px)*4;
+      d[i]=r; d[i+1]=g; d[i+2]=b; d[i+3]=255;
+    }
+  }
+  function noiseInto(strength) {
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (Math.random()-0.5)*255*strength;
+      d[i]=Math.max(0,Math.min(255,d[i]+n));
+      d[i+1]=Math.max(0,Math.min(255,d[i+1]+n));
+      d[i+2]=Math.max(0,Math.min(255,d[i+2]+n));
+    }
+  }
+  function paint() { ctx.putImageData(img, 0, 0); }
+  const slider = document.getElementById("diff-t");
+  const tval = document.getElementById("diff-t-val");
+  const stepEl = document.getElementById("diff-step");
+  let animId = null;
+  function setNoise(pct) {
+    target();
+    noiseInto(pct/100);
+    paint();
+    tval.textContent = pct + "%";
+  }
+  slider.addEventListener("input", () => { cancelAnimationFrame(animId); setNoise(+slider.value); stepEl.textContent = "Steg 0/20 — brus " + slider.value + "%"; });
+  document.getElementById("diff-denoise").addEventListener("click", () => {
+    cancelAnimationFrame(animId);
+    slider.value = 100;
+    const start = performance.now(), dur = 3400, STEPS = 20;
+    (function step() {
+      const t = Math.min(1, (performance.now()-start)/dur);
+      const pct = Math.round((1-t)*100);
+      setNoise(pct);
+      const s = Math.ceil(t*STEPS);
+      stepEl.textContent = "Steg " + s + "/" + STEPS + (t < 1 ? " — modellen tar bort lite brus i taget…" : " — klar! En bild som aldrig funnits.");
+      if (t < 1) animId = requestAnimationFrame(step);
+    })();
+  });
+  setNoise(100);
+};
+
+/* go */
+progress.style.width = "0%";
+</script>
+</body>
+</html>

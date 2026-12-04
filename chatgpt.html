@@ -1,0 +1,1381 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101424">
+<title>Från mönster till världar · Generativ AI 1913–2026</title>
+<style>
+:root {
+  --bg:#101424; --panel:#171d30; --deep:#101626; --surface:#1d253a;
+  --ink:#f3f5ff; --muted:#b7bfd7; --dim:#a2adc9; --line:#34405e; --accent:#8aebfa;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --sans:"Avenir Next","Segoe UI",system-ui,sans-serif;
+  --header:68px; --mark:#8aebfa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
+button,input,select{font:inherit}
+button,a,input,select,summary{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.48}
+a{color:inherit}
+a,button{touch-action:manipulation}
+button{color:inherit}
+:focus-visible{outline:2px solid #eafa89;outline-offset:4px}
+h1:focus,h2:focus{outline:none}
+[hidden]{display:none!important}
+p,h1,h2,h3,figure{margin:0}
+a,button{transition:background-color .18s,color .18s,border-color .18s}
+::selection{background:#83e8f5;color:#11182a}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:fixed;z-index:20;top:12px;left:12px;background:var(--accent);color:var(--bg);padding:10px 16px}
+.shell{width:min(calc(100% - 9vw), 1320px);margin-inline:auto}
+.header{position:sticky;z-index:5;top:0;background:#101424f5;border-bottom:1px solid #28334f;backdrop-filter:blur(12px)}
+.header-inner{width:min(calc(100% - 9vw),1320px);min-height:var(--header);margin:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.brand{display:inline-flex;gap:11px;align-items:center;width:max-content;text-decoration:none;font-family:var(--mono);font-size:.81rem;font-weight:700;letter-spacing:.075em}
+.brand-accent{color:var(--accent)}
+.brand-glyph{width:24px;height:24px;display:grid;grid-template-columns:repeat(2,1fr);gap:3px;transform:rotate(-12deg)}
+.brand-glyph i{background:var(--accent);border-radius:2px}
+.brand-glyph i:nth-child(2){opacity:.52}
+.brand-glyph i:nth-child(3){opacity:.28}
+.brand-glyph i:nth-child(4){border:1px solid var(--accent);background:none}
+.chapter-nav{display:flex;gap:5px;align-items:center}
+.chapter-nav a{padding:7px 12px;text-decoration:none;border-radius:6px;color:var(--muted);font-size:.87rem;white-space:nowrap;font-weight:650}
+.chapter-nav a:hover,.chapter-nav a[aria-current]{color:var(--ink);background:#242c45}
+.screen-btn,.quiet{background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--muted);font-weight:650;font-size:.87rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.screen-btn{justify-self:end}
+.screen-btn span:first-child{font-size:1.13rem;line-height:1;color:var(--accent)}
+.screen-btn:hover,.quiet:hover{background:var(--surface);color:var(--ink);border-color:#7a8eb6}
+.read-progress{position:absolute;bottom:-1px;left:0;right:0;height:2px;pointer-events:none}
+.read-progress i{background:var(--accent);transform-origin:left;transform:scaleX(0);display:block;width:100%;height:100%}
+.chapter{scroll-margin-top:calc(var(--header) + 25px)}
+.hero{min-height:min(760px,calc(100svh - var(--header)));display:grid;align-content:center;padding:48px 0 23px;gap:30px}
+.hero-grid{display:grid;grid-template-columns: .92fr 1.08fr;gap:min(5vw,75px);align-items:center}
+.eyebrow,.micro,.figure-top,.figure-axis,.edition,.hero-bottom,.hero-figure figcaption{font-family:var(--mono);font-size:.73rem;letter-spacing:.062em}
+.eyebrow,.micro{text-transform:uppercase}
+.eyebrow{color:var(--accent);font-weight:700;display:flex;gap:11px;align-items:center;margin-bottom:17px}
+.signal{width:7px;height:7px;background:var(--accent);box-shadow:0 0 11px #8aebfa69;border-radius:50%;display:inline-block;flex:0 0 auto}
+h1,h2,h3{letter-spacing:-.045em;font-weight:700}
+h1{font-size:clamp(3.3rem,7.0vw,7.1rem);line-height:.95;margin-left:-.045em;white-space:nowrap}
+h1 em{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:var(--accent);letter-spacing:-.077em}
+.hero-lede{font-weight:500;max-width:39ch;color:var(--muted);font-size:clamp(1.04rem,1.62vw,1.35rem);line-height:1.55;margin:27px 0 28px}
+.hero-actions,.lab-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.hero-actions{gap:18px}
+.primary{padding:11px 15px;background:var(--accent);color:#0b2230;border:1px solid transparent;border-radius:8px;text-decoration:none;font-weight:700;display:inline-flex;justify-content:center;align-items:center;gap:13px;font-size:.92rem;text-align:center}
+.primary:hover{background:#c3f8ff}
+.primary.small{padding:8px 12px;font-size:.84rem}
+.text-link{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none;font-weight:700;font-size:.88rem}
+.text-link:hover{text-decoration:underline;text-underline-offset:4px}
+.edition{display:flex;gap:13px;align-items:center;flex-wrap:wrap;margin-top:33px;color:var(--muted)}
+.edition span:first-child{color:var(--accent);border:1px solid #405977;padding:4px 8px;border-radius:4px}
+.hero-figure{background:#131b30;border:1px solid #3a4c70;border-radius:17px;overflow:hidden;box-shadow:0 18px 65px #080a15a0;min-width:0}
+.figure-top,.hero-figure figcaption{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;background:#182138;color:#c2d0ef}
+.figure-top{border-bottom:1px solid #344462}
+.figure-top span:first-child{display:inline-flex;align-items:center;gap:8px}
+.figure-top .signal{width:6px;height:6px}
+.signal-field{position:relative;background:#0b1529;aspect-ratio:1.38}
+.signal-field canvas{display:block;width:100%;height:100%}
+.figure-axis{position:absolute;bottom:10px;left:5%;right:5%;display:flex;justify-content:space-between;color:#a8bbdf;font-size:.66rem}
+.hero-figure figcaption{border-top:1px solid #344462;color:var(--muted);font-size:.64rem;align-items:center}
+.hero-bottom{border-top:1px solid #303b58;margin-top:6px;padding-top:15px;display:flex;align-items:center;gap:20px;color:var(--dim)}
+.hero-bottom div{display:flex;gap:5px;align-items:center}
+.short-key,kbd{border:1px solid #465578;border-radius:4px;padding:2px 6px;font:inherit;color:var(--ink);white-space:nowrap}
+.down-arrow{margin-left:auto;text-decoration:none;color:var(--accent);font-size:1.2rem;padding:0 6px}
+.section{padding-top:75px;padding-bottom:44px}
+.section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.55fr);gap:20px;align-items:end;margin-bottom:25px}
+.section-head h2{font-size:clamp(2.4rem,5.55vw,5.4rem);line-height:1.01}
+.section-head>p{color:var(--muted);max-width:50ch;padding-bottom:.15em}
+.timeline-frame,.lab-frame{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);min-width:0}
+.timeline-frame{--mark:var(--accent)}
+.timeline-top{padding:19px 22px 16px;background:var(--deep);border-bottom:1px solid var(--line)}
+.era-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.era-nav button{display:grid;gap:4px;text-align:left;background:#192238;border:1px solid #344360;border-top:3px solid #445779;border-radius:8px;padding:9px 10px;line-height:1.3}
+.era-nav button:hover,.era-nav button[aria-pressed=true]{background:#222d46;border-top-color:var(--era);border-bottom-color:#536786}
+.era-nav button[aria-pressed=true] .era-label{color:var(--era)}
+.era-label{font-weight:700;font-size:.9rem}
+.era-dates{font: .69rem var(--mono);color:var(--muted)}
+.map-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:15px}
+#map-caption{font:.71rem var(--mono);color:var(--muted)}
+.toggle{display:inline-flex;align-items:center;gap:1px;padding:2px;border:1px solid #475775;border-radius:7px;background:#141b2c}
+.toggle button{border:0;padding:4px 8px;background:none;border-radius:4px;color:var(--muted);font-size:.74rem;font-weight:700;white-space:nowrap}
+.toggle button[aria-pressed=true]{color:var(--ink);background:#34425e}
+.toggle button:hover{color:var(--ink)}
+.timeline-map{height:30px;margin:2px 8px 0;position:relative}
+.timeline-map::before{content:"";position:absolute;left:0;right:0;height:1px;top:50%;background:#556789}
+.map-node{position:absolute;left:var(--x);top:50%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;background:#647391}
+.map-node.in-era{background:var(--dot);width:7px;height:7px;z-index:1}
+.map-node.chosen{width:12px;height:12px;z-index:2;box-shadow:0 0 0 3px #111827,0 0 12px var(--dot)}
+.map-years{display:flex;justify-content:space-between;color:var(--dim);font:.68rem var(--mono);gap:6px;margin-inline:3px}
+.event-workspace{display:grid;grid-template-columns:minmax(195px,.32fr) minmax(0,1fr)}
+.event-sidebar{padding:18px 13px 15px 17px;border-right:1px solid var(--line);min-width:0}
+.event-sidebar>p{color:var(--dim);padding:0 4px 8px}
+.event-list{display:grid;gap:3px;max-height:325px;overflow:auto;padding:3px 5px 4px 4px;scrollbar-width:thin;overscroll-behavior:contain}
+.event-list button{display:grid;grid-template-columns: minmax(0,84px) 1fr;gap:6px;text-align:left;align-items:baseline;background:none;border:1px solid transparent;border-radius:7px;padding:7px;color:var(--muted);font-size:.8rem;line-height:1.25;min-height:35px}
+.event-list span:first-child{font:.668rem var(--mono)}
+.event-list button[aria-pressed=true],.event-list button:hover{background:#222e47;color:var(--ink)}
+.event-list button[aria-pressed=true]{border-color:#506583}
+.event-list button[aria-pressed=true] span:first-child{color:var(--mark)}
+.event-card{padding:22px clamp(19px,3.6vw,47px) 16px;display:flex;flex-direction:column;min-width:0;min-height:400px}
+.event-meta{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--mark)}
+.event-meta span{color:var(--dim)}
+.event-card h3,.lab-intro h3{font-size:clamp(1.75rem,3.9vw,3.3rem);line-height:1.04;margin:11px 0 12px}
+#event-desc,#event-impact{color:var(--muted);max-width:72ch}
+.impact{display:flex;gap:13px;margin:17px 0 16px;padding:12px 14px;border-radius:6px;background:#202a42;border-left:2px solid var(--mark)}
+.impact>span{color:var(--mark);font-size:1.15rem;line-height:1.25}
+.impact .micro{color:var(--ink);margin-bottom:3px}
+.event-extras,.citation-row{display:flex;flex-wrap:wrap;gap:7px 11px;align-items:center}
+.event-extras{margin:0 0 15px;justify-content:space-between}
+.cite{padding:4px 8px;border:1px solid #4c5c7a;border-radius:5px;color:#dbe5fd;font-size:.74rem;text-decoration:none;display:inline-block;line-height:1.45}
+.cite:hover{background:#2c3956;border-color:#8da3ce}
+.event-controls{margin-top:auto;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:5px;padding-top:10px}
+.event-controls button{background:none;border:0;padding:5px 0;color:var(--accent);font-family:var(--sans);font-size:.8rem;font-weight:750}
+.event-controls button:hover:not(:disabled){text-decoration:underline}
+.lab-frame{--lab:#91edfa}
+.lab-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);background:var(--deep)}
+.lab-tabs button{position:relative;border:0;border-right:1px solid var(--line);background:none;padding:14px 10px;font-weight:700;color:var(--muted);font-size:.92rem}
+.lab-tabs button:last-child{border-right:0}
+.lab-tabs button:hover,.lab-tabs button[aria-selected=true]{background:#222c43;color:var(--ink)}
+.lab-tabs button:focus-visible{z-index:1;outline-offset:-4px}
+.lab-tabs button[aria-selected=true]::after{content:"";position:absolute;height:3px;bottom:0;left:0;right:0;background:var(--lab)}
+.lab-tabs button span{color:var(--lab);margin-right:5px;font-family:var(--mono)}
+.lab-panel{padding:clamp(17px,3.2vw,39px)}
+.lab-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:9px;margin-bottom:19px}
+.lab-intro>div>p:not(.micro){color:var(--muted);max-width:65ch}
+.lab-intro .cite{flex-shrink:0}
+.lab-kicker{color:var(--lab)}
+.lab-intro h3{margin-top:5px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(230px,.75fr);gap:12px}
+.lab-body,.lab-control{background:#121a2c;border:1px solid var(--line);border-radius:10px;padding:clamp(12px,1.8vw,21px);min-width:0}
+.lab-control{background:#202a43}
+.lab-control label,.field-row>label{font-size:.86rem;font-weight:750}
+.lab-control select{width:100%;background:var(--deep);border:1px solid #657699;border-radius:6px;color:var(--ink);padding:8px;margin:5px 0 14px}
+.field-row{display:flex;align-items:center;justify-content:space-between;gap:7px;color:var(--ink);margin-bottom:5px}
+.field-row output{font:.8rem var(--mono);color:var(--lab);white-space:nowrap}
+input[type="range"]{width:100%;accent-color:var(--lab);margin:5px 0}
+input[type="checkbox"]{accent-color:var(--lab);width:17px;height:17px;flex:none;margin:0}
+.range-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:.72rem;margin-bottom:14px;gap:5px}
+.sub-label{color:var(--muted);margin-bottom:6px}
+.sentence{font:clamp(1.5rem,3.2vw,2.6rem)/1.22 Georgia,serif;overflow-wrap:anywhere;min-height:2.35em;padding:8px 0 17px;color:var(--ink)}
+.sentence strong{color:var(--lab);font-weight:400}
+.sentence .cursor{background:var(--lab);width:2px;height:.85em;display:inline-block;margin-left:4px;vertical-align:-.05em}
+.word-options{display:grid;gap:4px}
+.word-options button{border:1px solid #526382;border-radius:5px;display:flex;justify-content:space-between;gap:7px;padding:5px 7px;text-align:left;color:var(--ink);background:linear-gradient(90deg,#355471 var(--bar),#182238 var(--bar));font-size:.8rem;font-weight:700}
+.word-options button:hover{border-color:var(--lab)}
+.word-options button span:last-child{font:.73rem var(--mono);align-self:center;color:#d8f7ff}
+.mini-details{color:var(--muted);font-size:.81rem;margin-top:14px}
+.mini-details summary{cursor:pointer;color:#e1eaff;font-weight:680}
+.mini-details p{margin-top:5px;max-width:70ch}
+.lab-note{margin-top:15px;color:var(--muted);font-size:.83rem}
+.attention-words{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 12px}
+.attention-words button{color:var(--ink);background:#24304a;border:1px solid #526382;border-radius:5px;font-size:.77rem;padding:4px 8px}
+.attention-words button[aria-pressed=true]{background:var(--lab);color:#152136;border-color:var(--lab);font-weight:800}
+.attention-bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.attention-cell{display:grid;align-content:end;justify-items:center;gap:4px;min-height:78px;background:color-mix(in srgb, #a99cff var(--heat), #1b2540);color:var(--cell-ink);font-size:.7rem;text-align:center;padding:6px 2px;border-radius:5px;min-width:0;overflow-wrap:anywhere}
+.attention-cell strong{font-family:var(--mono);font-size:.76rem}
+.attention-cell.masked{background:repeating-linear-gradient(-45deg,#252d4a,#252d4a 4px,#1c2641 4px,#1c2641 8px)}
+#attention-summary,#diffusion-status,#tool-status{color:var(--lab);margin-top:9px}
+.prose-control>p:not(.micro){color:var(--muted);font-size:.89rem;margin:8px 0 13px}
+.check-field{display:flex;align-items:center;gap:8px}
+.canvas-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:center}
+.canvas-pair canvas{width:100%;height:auto;display:block;aspect-ratio:54/38;image-rendering:pixelated;border:1px solid #607693;border-radius:6px}
+.canvas-pair figcaption{color:var(--muted);font-size:.76rem;padding-top:5px}
+.tool-log{padding:0;margin:0;list-style:none;display:grid;gap:7px}
+.tool-log li{padding:8px 10px;border:1px solid #3c4969;border-radius:6px;display:grid;gap:2px;font-size:.88rem}
+.tool-log li[aria-current=step]{border-color:var(--lab)}
+.tool-log li span{font:.7rem var(--mono);color:var(--lab);text-transform:uppercase}
+.tool-log li p{color:var(--muted)}
+.now-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.now-card{border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:clamp(15px,2.7vw,33px);display:flex;flex-direction:column;gap:9px}
+.now-card .micro{color:var(--tile);letter-spacing:.045em}
+.now-card h3{font-size:clamp(1.4rem,2.7vw,2.55rem);line-height:1.1}
+.now-card>p:not(.micro){color:var(--muted);margin-bottom:8px;max-width:56ch}
+.now-card .citation-row{margin-top:auto}
+.now-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pattern-icon{flex:0 0 46px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;color:var(--tile)}
+.pattern-icon i{aspect-ratio:1;border:1px solid currentColor;border-radius:2px;opacity:.45}
+.pattern-icon i.on{background:currentColor;opacity:.88}
+.closing{margin-top:16px;background:#1b2842;border:1px solid #3f5577;border-radius:12px;padding:clamp(16px,3.2vw,40px);display:flex;align-items:center;gap:clamp(14px,3vw,36px)}
+.closing p{font-size:clamp(1.1rem,2vw,1.57rem);font-weight:690;line-height:1.43;max-width:68ch}
+.closing em{color:var(--accent);font-style:normal}
+.closing-glyph{display:grid;gap:4px;flex:none}
+.closing-glyph i{width:24px;height:5px;border-radius:3px;background:var(--accent)}
+.closing-glyph i:nth-child(2){opacity:.66;width:18px}
+.closing-glyph i:nth-child(3){opacity:.36;width:12px}
+.source-tools{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-bottom:7px}
+.source-tools label{font-size:.86rem;font-weight:720}
+.source-tools input{border:1px solid #566888;border-radius:6px;background:var(--deep);color:var(--ink);padding:8px 10px;width:min(100%,280px);font-size:.88rem}
+#source-count{color:var(--dim)}
+.sources-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+.sources-list li{border-bottom:1px solid var(--line);padding:11px 0;scroll-margin-top:calc(var(--header) + 17px);min-width:0}
+.sources-list li:target{color:var(--accent);border-bottom-color:var(--accent)}
+.sources-list a{font-size:.87rem;font-weight:700;text-decoration-color:#8a9dc5;text-underline-offset:3px;overflow-wrap:anywhere}
+.sources-list a:hover{color:var(--accent)}
+.sources-list p{font:.72rem/1.55 var(--mono);color:var(--muted);margin-top:3px}
+.site-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:35px;padding:16px 0 26px;border-top:1px solid var(--line);color:var(--dim);font-size:.74rem}
+.present-nav{position:fixed;z-index:6;right:16px;bottom:15px;display:flex;align-items:center;gap:8px;border:1px solid #536887;background:#121c30;padding:6px;border-radius:10px;box-shadow:0 9px 22px #080d1cad}
+.present-nav button{border:1px solid #4f6184;border-radius:5px;background:#263550;color:var(--ink);min-width:36px;height:36px}
+.present-nav button:hover{background:#40567e}
+.present-nav span{font:.75rem var(--mono);color:var(--accent)}
+.presenting .chapter:not(.active-chapter),.presenting .site-footer{display:none}
+.presenting .active-chapter{min-height:calc(100svh - var(--header));padding-bottom:78px}
+.presenting .section{padding-top:26px}
+dialog{max-width:min(92vw,525px);max-height:86svh;border:1px solid #5b6e93;background:#1c2740;color:var(--ink);border-radius:14px;padding:26px}
+dialog::backdrop{background:#070d1acb}
+dialog h2{font-size:2rem}
+dialog dl{display:grid;gap:10px;margin-bottom:0}
+dialog dl div{display:grid;grid-template-columns:100px 1fr;gap:8px}
+dialog dt{font:.73rem var(--mono)}
+dialog dd{margin:0;color:var(--muted);font-size:.88rem}
+.dialog-close{float:right}
+.noscript{margin:20px;padding:14px;border:1px solid var(--line)}
+@media(max-width:1000px){
+  .hero-grid{gap:26px}
+  .hero-bottom{margin-top:2px}
+  .section{padding-top:57px}
+}
+@media(max-width:780px){
+  .shell,.header-inner{width:calc(100% - 34px)}
+  .header-inner{gap:8px}
+  .chapter-nav a{padding:6px 8px}
+  .hero{padding-top:32px}
+  .hero-grid{gap:13px}
+  h1{font-size:clamp(2.85rem,7.6vw,5.5rem)}
+  .hero-lede{margin:18px 0}
+  .edition{margin-top:21px}
+  .hero-actions{gap:9px 12px}
+  .section-head{grid-template-columns:minmax(0,1fr) minmax(200px,.7fr)}
+  .event-workspace{grid-template-columns:minmax(160px,.36fr) minmax(0,1fr)}
+  .event-list button{grid-template-columns:minmax(0,65px) 1fr}
+}
+@media(max-width:620px){
+  :root{--header:90px}
+  .header-inner{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:47px 41px;min-height:var(--header);gap:0}
+  .chapter-nav{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:2px}
+  .chapter-nav a{font-size:.81rem;padding:7px 8px}
+  .screen-btn{grid-row:1;grid-column:2}
+  .hero{min-height:auto;gap:19px;padding-top:34px}
+  .hero-grid{grid-template-columns:1fr;gap:23px}
+  h1{font-size:clamp(3rem,11.2vw,5rem);white-space:normal}
+  .eyebrow{font-size:.68rem;margin-bottom:13px}
+  .hero-lede{max-width:44ch}
+  .hero-bottom{gap:10px;font-size:.63rem;flex-wrap:wrap}
+  .hero-bottom div:nth-child(2){display:none}
+  .figure-top,.hero-figure figcaption{padding:9px 10px}
+  .signal-field{aspect-ratio:1.55}
+  .section{padding-top:44px;padding-bottom:20px}
+  .section-head{grid-template-columns:1fr;gap:10px;margin-bottom:16px}
+  .timeline-top{padding:12px 10px}
+  .era-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .era-nav button{padding:6px 8px}
+  .map-head{margin-top:11px}
+  .event-workspace,.lab-grid,.now-grid,.sources-list{grid-template-columns:1fr}
+  .event-sidebar{border-right:0;border-bottom:1px solid var(--line);padding:8px 9px}
+  .event-list{display:flex}
+  .event-list button{display:grid;grid-template-columns:1fr;min-width:max-content;gap:4px;padding:6px 8px}
+  .event-card{min-height:0}
+  .lab-tabs button{font-size:.76rem;padding:9px 3px;line-height:1.2}
+  .lab-tabs button span{display:block;margin:0 0 3px}
+  .lab-intro{flex-wrap:wrap}
+  .site-footer{flex-wrap:wrap;justify-content:flex-start}
+}
+@media(max-width:365px){
+  .shell,.header-inner{width:calc(100% - 24px)}
+  .hero .eyebrow{font-size:.61rem}
+  .chapter-nav a{padding-inline:5px}
+  .figure-top,.hero-figure figcaption{font-size:.58rem}
+  .attention-bars{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .map-head .toggle button{padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+@media print{
+  :root{--bg:white;--ink:#111;--muted:#282828;--dim:#333;--line:#888;--accent:#03465c}
+  body{font-size:11pt}
+  .header,.hero-bottom,.present-nav,.event-controls,.lab-tabs,.source-tools,.site-footer,.screen-btn{display:none!important}
+  .hero{min-height:0}
+  .chapter,.presenting .chapter:not(.active-chapter){display:block;padding:16px 0;min-height:0}
+  .timeline-frame,.lab-frame,.now-card,.closing{break-inside:avoid;background:white}
+  .hero-grid,.section-head{display:block}
+  .hero-figure{max-width:370px;margin-top:16px}
+  .timeline-top,.impact,.event-sidebar,.lab-body,.lab-control{background:#eee}
+  h1{font-size:48pt}
+  .section-head h2{font-size:29pt}
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#innehall">Hoppa till innehållet</a>
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="#start" aria-label="Generativ AI, start"><span class="brand-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>GENERATIV<span class="brand-accent">.AI</span></span></a>
+    <nav class="chapter-nav" aria-label="Kapitel">
+      <a href="#start" aria-current="location">Start</a><a href="#tidslinje">Tidslinje</a><a href="#labb">Labb</a><a href="#nulage">Nuläge</a><a href="#kallor">Källor</a>
+    </nav>
+    <button class="screen-btn" id="screen" type="button" title="Presentationsläge (F)" aria-pressed="false"><span aria-hidden="true">⛶</span><span class="screen-label">Presentera</span></button>
+  </div>
+  <div class="read-progress" aria-hidden="true"><i id="read-progress"></i></div>
+</header>
+
+<main id="innehall">
+  <section class="chapter hero shell" id="start" aria-labelledby="start-title">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="signal"></span> En interaktiv historia om generativ AI</p>
+        <h1 id="start-title" tabindex="-1">Från mönster<br><em>till världar.</em></h1>
+        <p class="hero-lede">Först räknade vi vilka bokstäver som följde på varandra. Nu kan vi kliva in i en värld som förändras medan vi utforskar den.</p>
+        <div class="hero-actions">
+          <a class="primary" href="#tidslinje">Utforska tidslinjen <span aria-hidden="true">↘</span></a>
+          <a class="text-link" href="#labb">Öppna labbet <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="edition"><span>1913 → 2026</span><span>Verifierad 3 december 2026</span></p>
+      </div>
+      <figure class="hero-figure">
+        <div class="figure-top"><span><i class="signal"></i> FRÅN TECKEN TILL MILJÖ</span><span>1913–2026</span></div>
+        <div class="signal-field"><canvas id="hero-canvas" width="720" height="530" aria-hidden="true"></canvas><div class="figure-axis" aria-hidden="true"><span>1913</span><span>1948</span><span>2017</span><span>2026</span></div></div>
+        <figcaption><span>Övergångar</span><span>Sammanhang</span><span>Genererade miljöer</span></figcaption>
+      </figure>
+    </div>
+    <div class="hero-bottom">
+      <div><span class="short-key">←</span> <span class="short-key">→</span> <span>byta kapitel</span></div>
+      <div><span class="short-key">1–5</span> <span>hoppa till kapitel</span></div>
+      <div><span class="short-key">?</span> <span>alla genvägar</span></div>
+      <a href="#tidslinje" aria-label="Gå vidare till tidslinjen" class="down-arrow">↓</a>
+    </div>
+  </section>
+
+  <section class="chapter section shell" id="tidslinje" aria-labelledby="timeline-title">
+    <div class="section-head">
+      <div><p class="eyebrow"><span class="signal"></span> Tidslinje</p><h2 id="timeline-title" tabindex="-1">Spåra idéerna.</h2></div>
+      <p>Välj en period och öppna en milstolpe. Byt skala för att se hur händelserna ligger utspridda i tiden.</p>
+    </div>
+    <div class="timeline-frame">
+      <div class="timeline-top">
+        <div class="era-nav" id="era-nav" role="group" aria-label="Perioder"></div>
+        <div class="map-head">
+          <span id="map-caption">Jämnt avstånd mellan milstolpar</span>
+          <div class="toggle" id="scale-options" role="group" aria-label="Tidslinjens skala">
+            <button type="button" aria-pressed="true" data-scale="steps">Milstolpar</button>
+            <button type="button" aria-pressed="false" data-scale="years">Årsskala</button>
+          </div>
+        </div>
+        <div id="timeline-map" class="timeline-map" aria-hidden="true"></div>
+        <p class="map-years" id="map-years" aria-hidden="true"></p>
+      </div>
+      <div class="event-workspace">
+        <div class="event-sidebar">
+          <p class="micro" id="event-list-label">Välj milstolpe</p>
+          <div id="event-list" class="event-list" role="group" aria-labelledby="event-list-label"></div>
+        </div>
+        <article id="event-card" class="event-card" aria-labelledby="event-title">
+          <div class="event-meta"><p class="micro" id="event-date"></p><span class="micro" id="event-index"></span></div>
+          <h3 id="event-title"></h3>
+          <p id="event-desc"></p>
+          <div class="impact"><span aria-hidden="true">↳</span><div><p class="micro">Vad idén gjorde möjligt</p><p id="event-impact"></p></div></div>
+          <div class="event-extras"><div id="event-sources" class="citation-row" aria-label="Källor för milstolpen"></div><a id="go-lab" class="text-link" href="#labb">Prova principen <span aria-hidden="true">↗</span></a></div>
+          <div class="event-controls"><button type="button" id="event-prev"><span aria-hidden="true">←</span> Föregående</button><button type="button" id="event-next">Nästa milstolpe <span aria-hidden="true">→</span></button></div>
+        </article>
+      </div>
+      <div class="sr" id="event-announce" role="status"></div>
+    </div>
+  </section>
+
+  <section class="chapter section shell" id="labb" aria-labelledby="lab-title">
+    <div class="section-head">
+      <div><p class="eyebrow"><span class="signal"></span> Labb</p><h2 id="lab-title" tabindex="-1">Testa hur det fungerar.</h2></div>
+      <p>Bygg en mening, räkna ut attentionvikter, återskapa en bild eller ge en assistent tillgång till en källa. Alla fyra demonstrationer körs i filen.</p>
+    </div>
+    <div class="lab-frame">
+      <div class="lab-tabs" role="tablist" aria-label="Välj demonstration">
+        <button role="tab" id="tab-ord" aria-controls="panel-ord" aria-selected="true" type="button"><span aria-hidden="true">Aa</span> Nästa ord</button>
+        <button role="tab" id="tab-attention" aria-controls="panel-attention" aria-selected="false" tabindex="-1" type="button"><span aria-hidden="true">⌘</span> Attention</button>
+        <button role="tab" id="tab-bild" aria-controls="panel-bild" aria-selected="false" tabindex="-1" type="button"><span aria-hidden="true">◩</span> Diffusion</button>
+        <button role="tab" id="tab-verktyg" aria-controls="panel-verktyg" aria-selected="false" tabindex="-1" type="button"><span aria-hidden="true">↳</span> Verktyg</button>
+      </div>
+
+      <div class="lab-panel" id="panel-ord" role="tabpanel" aria-labelledby="tab-ord">
+        <div class="lab-intro"><div><p class="micro lab-kicker">Språkgenerering</p><h3>Vad kommer efter ”havet”?</h3><p>En liten Markovmodell räknar ordövergångar i en svensk minikorpus. Välj själv vilket ord som kommer härnäst eller låt modellen dra ett.</p></div><a class="cite" href="#src-shannon">Shannon, 1948 ↗</a></div>
+        <div class="lab-grid">
+          <div class="lab-body">
+            <p class="micro sub-label" id="sentence-label">Din mening</p>
+            <div class="sentence" id="sentence" role="status" aria-labelledby="sentence-label"></div>
+            <div class="lab-buttons"><button class="primary small" id="word-draw" type="button">Slumpa nästa ord</button><button class="quiet" id="word-undo" type="button">Ångra</button><button class="quiet" id="word-reset" type="button">Börja om</button></div>
+            <details class="mini-details"><summary>Visa träningsmeningarna</summary><p id="corpus"></p></details>
+          </div>
+          <div class="lab-control">
+            <div class="field-row"><label for="temperature">Temperatur</label><output id="temperature-value" for="temperature"></output></div>
+            <input id="temperature" type="range" min="0.25" max="2.5" step="0.05" value="1">
+            <div class="range-labels"><span>Vanligt</span><span>Mer varierat</span></div>
+            <p class="micro sub-label">Möjliga nästa ord</p>
+            <div id="word-options" class="word-options" aria-label="Välj nästa ord"></div>
+          </div>
+        </div>
+        <p class="lab-note">Här bestäms sannolikheten av det föregående ordet. En modern språkmodell använder en följd av token, som kan vara delar av ord.</p>
+      </div>
+
+      <div class="lab-panel" id="panel-attention" role="tabpanel" aria-labelledby="tab-attention" hidden>
+        <div class="lab-intro"><div><p class="micro lab-kicker">Sammanhang</p><h3>Vilka ord får störst vikt?</h3><p>Välj en position och jämför två attentionhuvuden. Ljusa celler betyder större vikt i just det huvudet.</p></div><a class="cite" href="#src-transformer">Vaswani m.fl., 2017 ↗</a></div>
+        <div class="lab-grid">
+          <div class="lab-body attention-body">
+            <div class="field-row"><span class="micro sub-label">Välj frågeposition</span><div class="toggle" id="heads" role="group" aria-label="Attentionhuvud"><button type="button" aria-pressed="true" data-head="0">Huvud A</button><button type="button" aria-pressed="false" data-head="1">Huvud B</button></div></div>
+            <div id="attention-words" class="attention-words" role="group" aria-label="Frågepositioner"></div>
+            <div id="attention-bars" class="attention-bars"></div>
+            <p class="micro" id="attention-summary" role="status"></p>
+          </div>
+          <div class="lab-control prose-control">
+            <label class="check-field"><input type="checkbox" id="causal" checked> Dölj kommande ord</label>
+            <p>Vid textgenerering får en position vanligtvis använda tidigare token och sitt eget token. Slå av masken för att se hur även senare ord kan få vikt.</p>
+            <details class="mini-details"><summary>Visa formeln</summary><p>För position <i>i</i> beräknas en poäng mot varje tillåten position <i>j</i> som <code>(qᵢ · kⱼ) / √d</code>. Softmax omvandlar poängen till vikter som tillsammans blir 100 %. Vikterna används för att blanda värdevektorer. Fråge- och nyckelvektorerna här är handvalda (d = 2).</p></details>
+          </div>
+        </div>
+        <p class="lab-note">Två huvuden kan vikta samma mening olika. En attentionvikt visar en del av beräkningen och räcker för sig inte för att förklara ett helt modellsvar.</p>
+      </div>
+
+      <div class="lab-panel" id="panel-bild" role="tabpanel" aria-labelledby="tab-bild" hidden>
+        <div class="lab-intro"><div><p class="micro lab-kicker">Bildgenerering</p><h3>Dra fram motivet ur bruset.</h3><p>Byt motiv eller slumpfrö och dra reglaget. De två rutorna visar brusig indata och leksaksmodellens uppskattning av en ren bild.</p></div><a class="cite" href="#src-ddpm">Ho m.fl., 2020 ↗</a></div>
+        <div class="lab-grid image-grid">
+          <div class="lab-body canvas-pair">
+            <figure><canvas width="54" height="38" id="noise-canvas" role="img" aria-label="Brusig indata"></canvas><figcaption>Brusig indata</figcaption></figure>
+            <figure><canvas width="54" height="38" id="clean-canvas" role="img" aria-label="Modellens uppskattning"></canvas><figcaption>Uppskattad bild</figcaption></figure>
+          </div>
+          <div class="lab-control">
+            <label for="motif">Motiv</label>
+            <select id="motif"><option value="0">Fyr vid havet</option><option value="1">Berg i skymning</option><option value="2">Stad i regn</option></select>
+            <div class="field-row"><label for="noise-amount">Brusnivå</label><output id="noise-value" for="noise-amount"></output></div>
+            <input id="noise-amount" type="range" min="0" max="100" value="100">
+            <div class="range-labels"><span>Ren bild</span><span>Brus</span></div>
+            <div class="lab-buttons"><button id="denoise" type="button" class="primary small">Minska bruset ett steg</button><button id="new-seed" type="button" class="quiet">Nytt frö</button></div>
+            <p id="diffusion-status" class="micro" role="status"></p>
+          </div>
+        </div>
+        <p class="lab-note">Här jämför en Bayesiansk avbrusare tre inbyggda motiv i små bildområden och blandar dem efter hur väl de förklarar de brusiga pixlarna. Reglaget ändrar den brusiga indatan. En tränad diffusionsgenerator uppskattar den omvända processen steg för steg, ofta i ett latent rum.</p>
+      </div>
+
+      <div class="lab-panel" id="panel-verktyg" role="tabpanel" aria-labelledby="tab-verktyg" hidden>
+        <div class="lab-intro"><div><p class="micro lab-kicker">Agentiska system</p><h3>Ge assistenten ett arkiv.</h3><p>Uppgiften är att skriva en affischrad för en havsutställning. Kör ett steg i taget och följ hur en uppgift från verktyget kan ändra svaret.</p></div><a class="cite" href="#src-mcp">Anthropic, 2024 ↗</a></div>
+        <div class="lab-grid">
+          <div class="lab-body">
+            <ol class="tool-log" id="tool-log" aria-label="Steg och resultat"></ol>
+          </div>
+          <div class="lab-control prose-control">
+            <label class="check-field"><input type="checkbox" id="tool-permission" checked> Tillåt läsning av arkivet</label>
+            <p>Det lokala exempelarkivet innehåller en äldre affisch och en nyare kalenderpost. Kontrollera vilken som gäller innan texten godkänns.</p>
+            <div class="lab-buttons"><button class="primary small" id="tool-next" type="button">Planera</button><button class="quiet" id="tool-reset" type="button">Börja om</button></div>
+            <p id="tool-status" class="micro" role="status"></p>
+          </div>
+        </div>
+        <p class="lab-note">Simuleringen använder förskrivna steg och påhittade uppgifter. Ett riktigt system behöver verktygsbehörigheter, loggning och ibland ett mänskligt godkännande.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter section shell" id="nulage" aria-labelledby="now-title">
+    <div class="section-head">
+      <div><p class="eyebrow"><span class="signal"></span> Läget den 3 december 2026</p><h2 id="now-title" tabindex="-1">Mer än ett svar.</h2></div>
+      <p>Fyra källbelagda exempel från november och december visar hur generativ AI används och vad som behöver granskas.</p>
+    </div>
+    <div class="now-grid" id="now-grid"></div>
+    <div class="closing">
+      <div class="closing-glyph" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p>En språkmodell räknar på nästa token. En bildmodell räknar på vägen ur brus. Ett system med verktyg måste dessutom avgöra <em>vad som får göras och hur resultatet kan kontrolleras.</em></p>
+    </div>
+  </section>
+
+  <section class="chapter section shell" id="kallor" aria-labelledby="sources-title">
+    <div class="section-head">
+      <div><p class="eyebrow"><span class="signal"></span> Referenser</p><h2 id="sources-title" tabindex="-1">Till originalen.</h2></div>
+      <p>Tidslinjen gör ett urval av idéer, forskningsresultat och lanseringar. Datum avser den händelse som beskrivs. Leverantörernas uppgifter kompletteras i nuläget med en extern utvärdering och en myndighetskälla.</p>
+    </div>
+    <div class="source-tools">
+      <label for="source-search">Sök bland primärkällorna</label>
+      <input type="search" id="source-search" placeholder="Sök på titel, år eller namn" autocomplete="off">
+      <p id="source-count" class="micro" role="status"></p>
+    </div>
+    <ol class="sources-list" id="sources-list"></ol>
+    <p id="empty-sources" hidden>Inga källor matchar sökningen.</p>
+  </section>
+</main>
+
+<footer class="site-footer shell">
+  <a class="text-link" href="#start">Till början <span aria-hidden="true">↑</span></a>
+  <span>Från mönster till världar · 3 december 2026</span>
+  <button class="quiet" type="button" id="help">Tangentbord <span aria-hidden="true">?</span></button>
+</footer>
+<nav class="present-nav" aria-label="Presentationskontroller" hidden>
+  <button type="button" id="present-prev" aria-label="Föregående kapitel">←</button><span id="present-pos"></span><button type="button" id="present-next" aria-label="Nästa kapitel">→</button><button type="button" id="present-close" aria-label="Avsluta presentationsläget">✕</button>
+</nav>
+<dialog id="keys">
+  <form method="dialog"><button class="quiet dialog-close" aria-label="Stäng" type="submit">✕</button></form>
+  <h2>Tangentbord</h2>
+  <dl><div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Byt kapitel. I tidslinjens lista byter pilarna milstolpe.</dd></div><div><dt><kbd>1</kbd>–<kbd>5</kbd></dt><dd>Hoppa direkt till ett kapitel.</dd></div><div><dt><kbd>Tabb</kbd> <kbd>Enter</kbd></dt><dd>Fokusera och öppna kontroller. Använd pilarna i reglage och labbflikar.</dd></div><div><dt><kbd>F</kbd></dt><dd>Växla presentationsläge.</dd></div><div><dt><kbd>?</kbd> <kbd>Esc</kbd></dt><dd>Öppna hjälpen, stäng den eller lämna presentationsläget.</dd></div></dl>
+</dialog>
+<noscript><p class="noscript">Aktivera JavaScript i webbläsaren för att använda tidslinjen, labbet och källregistret. Filen kan sedan köras offline.</p></noscript>
+<script>
+'use strict';
+const eras = [
+  {id:'rotter', label:'Rötter', dates:'1913–2003', color:'#80e6f7'},
+  {id:'metoder', label:'Genombrott', dates:'2013–2020', color:'#a6a5ff'},
+  {id:'publik', label:'Bred tillgång', dates:'2021–2023', color:'#ffd28b'},
+  {id:'system', label:'System och verktyg', dates:'2024–2026', color:'#baf788'}
+];
+
+const sources = {
+  markov:['A. A. Markov', 'Studien av Eugen Onegin', '1913 · engelsk översättning', 'Artikel', 'https://iiif.library.cmu.edu/file/Simon_box00077_fld06247_bdl0001_doc0001/Simon_box00077_fld06247_bdl0001_doc0001.pdf'],
+  shannon:['Claude E. Shannon', 'A Mathematical Theory of Communication', '1948 · del I, § 3', 'Artikel', 'https://web.mit.edu/6.441/spring05/reading/shannon1948.pdf'],
+  eliza:['Joseph Weizenbaum', 'ELIZA', '1966 · originalartikel i återtryck', 'Artikel', 'https://cse.buffalo.edu/~rapaport/572/S02/weizenbaum.eliza.1966reprint.pdf'],
+  bengio:['Bengio m.fl.', 'A Neural Probabilistic Language Model', '2003', 'Artikel', 'https://www.jmlr.org/papers/v3/bengio03a.html'],
+  vae:['Diederik P. Kingma och Max Welling', 'Auto-Encoding Variational Bayes', '2013 · förtryck', 'Artikel', 'https://arxiv.org/abs/1312.6114'],
+  gan:['Goodfellow m.fl.', 'Generative Adversarial Networks', '2014 · förtryck', 'Artikel', 'https://arxiv.org/abs/1406.2661'],
+  diffusion:['Sohl-Dickstein m.fl.', 'Deep Unsupervised Learning using Nonequilibrium Thermodynamics', '2015', 'Artikel', 'https://proceedings.mlr.press/v37/sohl-dickstein15.html'],
+  transformer:['Vaswani m.fl.', 'Attention Is All You Need', '2017 · förtryck', 'Artikel', 'https://arxiv.org/abs/1706.03762'],
+  gpt:['OpenAI', 'Improving language understanding with unsupervised learning', '11 juni 2018', 'Forskning', 'https://openai.com/index/language-unsupervised/'],
+  gpt3:['OpenAI', 'Language Models are Few-Shot Learners', '28 maj 2020 · förtryck', 'Artikel', 'https://arxiv.org/abs/2005.14165'],
+  ddpm:['Ho, Jain och Abbeel', 'Denoising Diffusion Probabilistic Models', '2020', 'Artikel', 'https://arxiv.org/abs/2006.11239'],
+  dalle:['OpenAI', 'DALL·E: Creating images from text', '5 januari 2021', 'Forskning', 'https://openai.com/index/dall-e/'],
+  latent:['Rombach m.fl.', 'High-Resolution Image Synthesis with Latent Diffusion Models', '2021 · förtryck, CVPR 2022', 'Artikel', 'https://arxiv.org/abs/2112.10752'],
+  stable:['Stability AI', 'Stable Diffusion Public Release', '22 augusti 2022', 'Lansering', 'https://stability.ai/news-updates/stable-diffusion-public-release'],
+  chat:['OpenAI', 'Introducing ChatGPT', '30 november 2022', 'Lansering', 'https://openai.com/index/chatgpt/'],
+  gpt4:['OpenAI', 'GPT-4 Technical Report', 'mars 2023', 'Teknisk rapport', 'https://arxiv.org/abs/2303.08774'],
+  llama:['Meta', 'Meta and Microsoft Introduce the Next Generation of Llama', '18 juli 2023', 'Lansering', 'https://ai.meta.com/blog/llama-2/'],
+  sora:['OpenAI', 'Video generation models as world simulators', '15 februari 2024', 'Forskning', 'https://openai.com/index/video-generation-models-as-world-simulators/'],
+  omni:['OpenAI', 'Hello GPT-4o', '13 maj 2024', 'Lansering', 'https://openai.com/index/hello-gpt-4o/'],
+  o1:['OpenAI', 'Learning to reason with LLMs', '12 september 2024', 'Forskning', 'https://openai.com/index/learning-to-reason-with-llms/'],
+  mcp:['Anthropic', 'Introducing the Model Context Protocol', '25 november 2024', 'Lansering', 'https://www.anthropic.com/news/model-context-protocol'],
+  deepseek:['DeepSeek-AI', 'DeepSeek-R1', '22 januari 2025 · förtryck', 'Artikel', 'https://arxiv.org/abs/2501.12948v1'],
+  codex:['OpenAI', 'Introducing Codex', '16 maj 2025', 'Lansering', 'https://openai.com/index/introducing-codex/'],
+  genie3:['Google DeepMind', 'Genie 3: A new frontier for world models', '5 augusti 2025', 'Forskning', 'https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/'],
+  projectGenie:['Google DeepMind och Google Labs', 'Project Genie', '29 januari 2026', 'Begränsad utrullning', 'https://blog.google/innovation-and-ai/models-and-research/google-deepmind/project-genie/'],
+  aaif:['Linux Foundation', 'Formation of the Agentic AI Foundation', '9 december 2025', 'Pressmeddelande', 'https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-Agentic-ai-foundation'],
+  claude:['Anthropic', 'Introducing Claude Fable 5.2 and Claude Mythos 5.2', '9 november 2026', 'Lansering', 'https://www.anthropic.com/claude-fable-and-mythos-5-2'],
+  astra:['OpenAI', 'Introducing GPT‑6.2 Astra and Sol', '17 november 2026', 'Lansering', 'https://openai.com/index/introducing-gpt-6-2-astra-sol/'],
+  astraCard:['OpenAI', 'GPT-6.2 Astra and Sol System Card', '17 november 2026', 'Systemkort', 'https://deploymentsafety.openai.com/gpt-6-2-astra-sol'],
+  neon:['Google DeepMind', 'Introducing Gemini 4 Neon', '18 november 2026', 'Lansering', 'https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/'],
+  genie:['Google DeepMind och Google Labs', 'Genie 4 is now available', '18 november 2026', 'Lansering', 'https://blog.google/innovation-and-ai/models-and-research/google-deepmind/genie-4-now-available-project-genie/'],
+  metr:['METR', 'AI R&D-relevant model capabilities are improving rapidly and are getting harder to measure', 'november 2026', 'Egen utvärdering', 'https://metr.org/blog/2026-11-20-q4-2026-capability-update/'],
+  pace:['Dario Amodei', 'We Must Pace the Frontier, Part 2', 'november 2026', 'Förstahandsbesked', 'https://darioamodei.com/post/we-must-pace-the-frontier-part-2'],
+  ergo:['AWS', 'Amazon Ergo available on Amazon Bedrock', '1 december 2026', 'Lansering', 'https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-ergo-open-weight-foundation-model-amazon-bedrock/'],
+  ergoCard:['AWS', 'Amazon Ergo-1.0: vikter, modaliteter och licens', '1 december 2026 · modellens lanseringsdatum', 'Modellkort', 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html'],
+  eu:['Europeiska kommissionen', 'Guidelines on AI transparency obligations', 'sidan uppdaterad 1 december 2026', 'Myndighetskälla', 'https://digital-strategy.ec.europa.eu/en/policies/guidelines-ai-transparency-obligations']
+};
+
+const events = [
+  {id:'markov', year:1913, date:'1913', era:0, short:'Markovs kedjor', title:'Text får ett statistiskt minne', desc:'Andrej Markov räknade hur vokaler och konsonanter följer på varandra i Pusjkins Eugen Onegin. Han visade hur utfallet kan bero på det som just kom före.', impact:'Övergångar mellan tillstånd kan mätas och sedan användas för att dra nya sekvenser. Markovs studie var en analys av text.', src:['markov'], lab:'ord'},
+  {id:'shannon', year:1948, date:'1948', era:0, short:'Shannon', title:'Slump börjar likna språk', desc:'I sin artikel om informationsteori byggde Claude Shannon allt mer engelskliknande exempel genom att använda statistiken för tecken, ord och deras grannar.', impact:'En regel om vad som brukar följa på vad räcker för att producera ny text med igenkännbar form.', src:['shannon'], lab:'ord'},
+  {id:'eliza', year:1966, date:'1966', era:0, short:'ELIZA', title:'Ett samtal kan skapas med regler', desc:'Joseph Weizenbaums ELIZA hittade nyckelord och använde handskrivna regler för att omvandla användarens meningar till svar. Ett känt manus härmade en samtalsterapeut.', impact:'Gränssnittet kunde få svaret att kännas personligt. Programmets svar kom från ett manus.', src:['eliza']},
+  {id:'bengio', year:2003, date:'2003', era:0, short:'Neural språkmodell', title:'Ord får lärda representationer', desc:'Bengio och kollegor tränade en probabilistisk språkmodell som lärde sig både ordrepresentationer och hur sannolika ordsekvenser är.', impact:'Modellen kunde dela statistisk styrka mellan liknande ordsekvenser och generalisera utanför exakta fraser den hade sett.', src:['bengio'], lab:'ord'},
+  {id:'vae', year:2013, date:'2013', era:1, short:'VAE', title:'En komprimerad karta över exempel', desc:'Kingma och Welling beskrev det som blev den variationella autoenkodern. En del av nätet uppskattar var ett exempel hamnar i en dold representation. En annan del kan generera data därifrån.', impact:'När modellen lärt sig en användbar representation kan man dra nya punkter och avkoda dem till exempel.', src:['vae']},
+  {id:'gan', year:2014, date:'2014', era:1, short:'GAN', title:'Två nät tränas mot varandra', desc:'Goodfellow och kollegor lät en generator skapa prover och en diskriminator försöka skilja de genererade proverna från träningsdata.', impact:'Under träningen blev diskriminatorns utslag en signal som hjälpte generatorn att skapa mer övertygande prover.', src:['gan']},
+  {id:'diffusion', year:2015, date:'2015', era:1, short:'Diffusion', title:'Brus blir en väg till generering', desc:'Sohl-Dickstein och kollegor beskrev hur struktur kan förstöras stegvis med brus och hur en modell sedan kan lära sig den omvända processen.', impact:'Från slumpmässigt brus kan en tränad modell steg för steg bygga upp prov ur en komplex datafördelning.', src:['diffusion'], lab:'bild'},
+  {id:'transformer', year:2017, date:'2017', era:1, short:'Transformer', title:'Varje position kan väga sitt sammanhang', desc:'Vaswani och kollegor presenterade Transformer för bland annat maskinöversättning. Arkitekturen bygger på attention och bearbetar många positioner parallellt under träning.', impact:'Attention låter modellen väga vilka andra positioner som spelar störst roll för den representation som beräknas just nu.', src:['transformer'], lab:'attention'},
+  {id:'gpt', year:2018, date:'2018', era:1, short:'Första GPT', title:'En språkmodell blir en grundmodell', desc:'OpenAI förtränade en Transformer på omärkt text med nästa-token-prediktion och finjusterade den för flera språkuppgifter.', impact:'Samma förtränade modell kunde återanvändas för flera uppgifter. Uppgiftsspecifik finjustering kom efter den gemensamma förträningen.', src:['gpt'], lab:'ord'},
+  {id:'gpt3', year:2020.4, date:'2020', era:1, short:'GPT‑3', title:'Exempel i prompten styr modellen', desc:'GPT‑3 testades på många uppgifter med instruktioner eller några exempel direkt i inmatningen. Under testet uppdaterades inga modellvikter för uppgiften.', impact:'En användare kunde visa format och önskat beteende i själva prompten. Det kallas inlärning i kontext.', src:['gpt3'], lab:'ord'},
+  {id:'ddpm', year:2020.45, date:'2020', era:1, short:'DDPM', title:'Avbrusning ger starka bildresultat', desc:'Ho, Jain och Abbeel visade att diffusionsmodeller kunde generera bilder av hög kvalitet genom ett lärt avbrusningsförlopp.', impact:'Arbetet blev en grund för flera senare bildgeneratorer. Många små steg kan tillsammans återskapa detaljerad struktur.', src:['ddpm'], lab:'bild'},
+  {id:'dalle', year:2021, date:'2021', era:2, short:'DALL·E', title:'Ord blir en visuell beställning', desc:'Den första DALL·E genererade bilder från text med en Transformer. Text och bild representerades som en gemensam sekvens av token.', impact:'Ett motiv som tidigare behövde beskrivas i kod eller ritas kunde specificeras som en vanlig mening.', src:['dalle']},
+  {id:'stable', year:2022.64, date:'22 aug 2022', era:2, short:'Stable Diffusion', title:'Diffusion flyttar till ett latent rum', desc:'Stable Diffusion släpptes offentligt. Tekniken bakom arbetar i en komprimerad representation, ett latent rum, och avkodar sedan resultatet till pixlar.', impact:'Att ta diffusionsstegen i ett mindre rum minskar beräkningskostnaden. Publicerade vikter gjorde det möjligt för andra att köra och bygga vidare på modellen enligt licensen.', src:['latent','stable'], lab:'bild'},
+  {id:'chat', year:2022.91, date:'30 nov 2022', era:2, short:'ChatGPT', title:'En dialog blir gränssnittet', desc:'OpenAI släppte ChatGPT som en forskningsförhandsvisning. Modellen hade anpassats till samtal, bland annat med förstärkningsinlärning från mänsklig återkoppling.', impact:'En följdfråga, en omformulering eller ett exempel kunde ändra nästa svar i samma samtal.', src:['chat'], lab:'ord'},
+  {id:'gpt4', year:2023.20, date:'mars 2023', era:2, short:'GPT‑4', title:'Text och bild blir gemensam indata', desc:'GPT‑4:s tekniska rapport beskrev en modell som kunde ta emot bilder och text och svara med text. Rapporten redovisade även kvarstående problem, däribland felaktiga påståenden.', impact:'Att kunna beskriva och resonera om en bild är en annan förmåga än att generera en bild. Modaliteterna kan skilja sig mellan indata och utdata.', src:['gpt4']},
+  {id:'llama', year:2023.55, date:'18 juli 2023', era:2, short:'Llama 2', title:'Fler får tillgång till modellvikterna', desc:'Meta släppte Llama 2 och gjorde vikter för bas- och chattmodeller tillgängliga under en egen licens, även för många kommersiella användningar.', impact:'Med vikterna kan andra köra eller anpassa modellen. Licensen och vilka delar av träningskedjan som publiceras avgör hur öppen den är.', src:['llama']},
+  {id:'sora', year:2024.12, date:'15 feb 2024', era:3, short:'Sora', title:'Bilder får en tidsdimension', desc:'OpenAI visade Sora i en forskningspresentation. Modellen arbetade med både rumsliga och tidsliga delar av en komprimerad videorepresentation.', impact:'En video behöver hålla ihop mellan bildrutorna. Längre rörelse, objektens beständighet och fysik är egna utmaningar.', src:['sora'], lab:'bild'},
+  {id:'omni', year:2024.37, date:'13 maj 2024', era:3, short:'GPT‑4o', title:'Samma modell hanterar flera medier', desc:'OpenAI presenterade GPT‑4o som en modell tränad över text, bild och ljud. Alla möjligheter sattes inte i användarnas händer samtidigt.', impact:'Röst, blick på en bild och text kan kombineras i samma interaktion. Modellförmåga och produktåtkomst kan ha olika lanseringsdatum.', src:['omni']},
+  {id:'o1', year:2024.70, date:'12 sep 2024', era:3, short:'OpenAI o1', title:'Mer beräkning när frågan ställs', desc:'OpenAI beskrev hur o1 tränades med förstärkningsinlärning för att arbeta genom svårare problem, och hur mer beräkning vid svarstillfället kunde höja resultatet på vissa test.', impact:'Hur länge en modell får arbeta med en uppgift blir en avvägning mellan resultat, svarstid och kostnad.', src:['o1']},
+  {id:'mcp', year:2024.90, date:'25 nov 2024', era:3, short:'MCP', title:'Assistenten får ett sätt att ansluta verktyg', desc:'Anthropic presenterade Model Context Protocol, ett öppet protokoll för att koppla AI-applikationer till bland annat datakällor och verktyg.', impact:'Ett program runt modellen kan låta den begära en sökning eller en annan åtgärd och sedan ge den resultatet.', src:['mcp'], lab:'verktyg'},
+  {id:'r1', year:2025.06, date:'jan 2025', era:3, short:'DeepSeek‑R1', title:'Resonemangsmodeller får nedladdningsbara vikter', desc:'DeepSeek beskrev hur R1 och R1‑Zero använde förstärkningsinlärning för att utveckla resonemangsförmåga. Vikter för R1 och mindre destillerade varianter publicerades.', impact:'Fler kunde undersöka hur resonemangsmodeller beter sig och köra varianter på egen infrastruktur.', src:['deepseek']},
+  {id:'codex', year:2025.37, date:'16 maj 2025', era:3, short:'Kodagenter', title:'En kodagent får en arbetsmiljö', desc:'OpenAI släppte en forskningsförhandsvisning av Codex. Agenten kunde läsa och ändra filer och köra tester i en egen molnmiljö för varje uppgift.', impact:'Användaren fick en ändring och en redovisning av arbetet att granska. Agentens arbetsmiljö gjorde det möjligt att pröva koden under arbetets gång.', src:['codex'], lab:'verktyg'},
+  {id:'genie3', year:2025.59, date:'5 aug 2025', era:3, short:'Genie 3', title:'Världen genereras medan du rör dig', desc:'Google DeepMind visade Genie 3, en världsmodell som kunde skapa en miljö från text och generera nästa del av den när användaren navigerade. Den visades först som forskning.', impact:'Varje ny bild måste vara förenlig med vad användaren gjorde och med delar av miljön som redan har visats.', src:['genie3']},
+  {id:'aaif', year:2025.94, date:'9 dec 2025', era:3, short:'Agentstandarder', title:'Verktygsprotokoll får en gemensam hemvist', desc:'Linux Foundation bildade Agentic AI Foundation. Bland de första projekten fanns MCP, goose och AGENTS.md.', impact:'Standardisering kan minska arbetet med att ansluta samma verktyg till flera AI-system. Behörigheter och granskning behöver fortfarande hanteras i den enskilda produkten.', src:['aaif'], lab:'verktyg'},
+  {id:'project-genie', year:2026.08, date:'29 jan 2026', era:3, short:'Project Genie', title:'En världsmodell blir ett webbexperiment', desc:'Google började ge Google AI Ultra-prenumeranter i USA tillgång till Project Genie, en prototyp som bland annat använde Genie 3 för att skapa och utforska interaktiva miljöer.', impact:'Prototypen gjorde det möjligt för en grupp användare att själva pröva forskningsidén innan Genie 4-utrullningen senare under året.', src:['projectGenie']},
+  {id:'claude', year:2026.855, date:'9 nov 2026', era:3, short:'Claude 5.2', title:'Modeller från samma familj får olika åtkomst', desc:'Anthropic presenterade Claude Fable 5.2 och Claude Mythos 5.2 med olika former av åtkomst. Företaget beskrev utvärderingar och skydd i sin lansering och i systemkortet.', impact:'För att förstå en lansering behöver man läsa både vad modellen uppges kunna och vem som faktiskt kan använda den.', src:['claude']},
+  {id:'astra', year:2026.877, date:'17 nov 2026', era:3, short:'GPT‑6.2', title:'Modeller utvecklas för flerstegsarbete', desc:'OpenAI lanserade GPT‑6.2 Astra och Sol och beskrev förbättringar i bland annat kodning, visuellt resonemang och datoranvändning.', impact:'Med verktyg kan ett AI-system utföra flera steg mellan fråga och svar. Beteendet påverkas också av miljön, åtkomsten och de verktyg som kopplats in.', src:['astra','astraCard'], lab:'verktyg'},
+  {id:'genie', year:2026.88, date:'18 nov 2026', era:3, short:'Neon & Genie 4', title:'Från levererad video till en värld att styra', desc:'Google presenterade Gemini 4 Neon för bland annat flerstegsarbete. Samma dag började Project Genie med Genie 4 rullas ut till berättigade Google AI Ultra-kunder.', impact:'En världsgenerator måste ge ett nytt, sammanhängande tillstånd när användaren väljer att röra sig eller påverka miljön.', src:['neon','genie']},
+  {id:'pace', year:2026.913, date:'nov 2026', era:3, short:'Mätning och säkerhet', title:'Utvärdering påverkar vad som kan släppas', desc:'METR beskrev hur AI-förmågor som är relevanta för AI-forskning har blivit svårare att mäta. Anthropic-vd:n Dario Amodei uppgav att starten av nästa modells förträning skjutits från november till januari för att höja säkerhetskraven.', impact:'Vad som mäts, vilka uppgifter ett test täcker och vilka miljöer modellen får tillgång till blir centrala frågor när förmågan växer.', src:['metr','pace']},
+  {id:'ergo', year:2026.915, date:'1 dec 2026', era:3, short:'Amazon Ergo', title:'Öppna vikter för kod och arbetsflöden', desc:'AWS lanserade Amazon Ergo på Bedrock för bland annat koduppgifter och arbetsflöden med flera steg. Modellkortet anger att vikterna också går att ladda ned för egen drift.', impact:'Samma modell kan nås via en värdtjänst eller köras under egen kontroll, med de användningsvillkor som licensen anger.', src:['ergo','ergoCard'], lab:'verktyg'}
+];
+
+const snapshots = [
+  {flag:'17–18 NOV · LANSERINGAR', color:'#92edff', icon:'tools', title:'Modellen får verktyg', text:'GPT‑6.2 Astra och Sol samt Gemini 4 Neon är exempel på modeller som lanserats för krävande arbete i flera steg. Modellen föreslår en åtgärd. Systemet runt den avgör vad som får köras.', src:['astra','neon']},
+  {flag:'18 NOV · BEGRÄNSAD UTRULLNING', color:'#b4acff', icon:'world', title:'Mediet svarar tillbaka', text:'Med Genie 4 i Project Genie kan berättigade användare röra sig i en genererad miljö. En video har i förväg valda bildrutor. En interaktiv värld måste reagera på användarens nästa handling.', src:['genie']},
+  {flag:'1 DEC · MODELLSLÄPP', color:'#c4f69c', icon:'weights', title:'Vikter går att ladda ned', text:'Amazon Ergo är tillgänglig på Bedrock och för egen drift med nedladdningsbara vikter. Licensen styr användningen. Modellkort och forskningsrapporter kan ge mer information om träningsdatan.', src:['ergo','ergoCard']},
+  {flag:'NOV–DEC · UTVÄRDERING OCH INSYN', color:'#ffd28b', icon:'check', title:'Förmåga måste mätas', text:'METR rapporterar att de senaste förmågorna blir svårare att mäta med tidigare tester. I EU beskriver kommissionen transparenskrav för vissa AI-system enligt artikel 50. Att märka innehåll och att verifiera det är två olika uppgifter.', src:['metr','eu']}
+];
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+const node = (tag, classes, label) => {
+  const element = document.createElement(tag);
+  if (classes) element.className = classes;
+  if (label !== undefined) element.textContent = label;
+  return element;
+};
+const sv = new Intl.NumberFormat('sv-SE', {maximumFractionDigits:2});
+const percent = new Intl.NumberFormat('sv-SE', {style:'percent', maximumFractionDigits:1});
+const sourceIds = Object.keys(sources);
+const sourcePage = $('#sources-list');
+const sourceSearch = $('#source-search');
+
+function citation(id) {
+  const link = node('a', 'cite', `[${sourceIds.indexOf(id) + 1}] ${sources[id][0]} ↗`);
+  link.href = `#src-${id}`;
+  link.title = sources[id][1];
+  return link;
+}
+
+for (const [index, id] of sourceIds.entries()) {
+  const [author, title, when, type, url] = sources[id];
+  const row = node('li');
+  row.id = `src-${id}`;
+  row.tabIndex = -1;
+  const link = node('a', '', `[${index + 1}] ${title} ↗`);
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  const detail = node('p', '', `${author} · ${when} · ${type}`);
+  row.append(link, detail);
+  sourcePage.append(row);
+}
+
+function normalizeSearch(value) {
+  return value.toLocaleLowerCase('sv').normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[·.–‑—-]/g, ' ');
+}
+
+function filterSources() {
+  const terms = normalizeSearch(sourceSearch.value).trim().split(/\s+/).filter(Boolean);
+  let count = 0;
+  for (const row of sourcePage.children) {
+    const searchable = normalizeSearch(row.textContent);
+    row.hidden = !terms.every(term => searchable.includes(term));
+    if (!row.hidden) count++;
+  }
+  $('#source-count').textContent = `${count} av ${sourceIds.length} källor`;
+  $('#empty-sources').hidden = count !== 0;
+}
+sourceSearch.addEventListener('input', filterSources);
+filterSources();
+
+const iconPatterns = {
+  tools:[0,1,4,5,8], world:[1,3,4,5,7], weights:[0,2,3,4,5,6,8], check:[2,4,6,7]
+};
+for (const snapshot of snapshots) {
+  const card = node('article', 'now-card');
+  card.style.setProperty('--tile', snapshot.color);
+  const head = node('div', 'now-title');
+  const icon = node('span', 'pattern-icon');
+  icon.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 9; i++) icon.append(node('i', iconPatterns[snapshot.icon].includes(i) ? 'on' : ''));
+  head.append(node('h3', '', snapshot.title), icon);
+  const ref = node('div', 'citation-row');
+  ref.append(...snapshot.src.map(citation));
+  card.append(node('p', 'micro', snapshot.flag), head, node('p', '', snapshot.text), ref);
+  $('#now-grid').append(card);
+}
+
+let selectedEvent = 0;
+let mapScale = 'steps';
+const eraNav = $('#era-nav');
+const eventList = $('#event-list');
+const timeline = $('.timeline-frame');
+const eventPrev = $('#event-prev');
+const eventNext = $('#event-next');
+
+for (const [index, era] of eras.entries()) {
+  const button = node('button');
+  button.type = 'button';
+  button.style.setProperty('--era', era.color);
+  button.append(node('span', 'era-label', era.label), node('span', 'era-dates', era.dates));
+  button.addEventListener('click', () => selectEvent(events.findIndex(event => event.era === index)));
+  eraNav.append(button);
+}
+
+function updateMap() {
+  const years = mapScale === 'years';
+  $('#map-caption').textContent = years ? 'Placering efter händelsens årtal' : 'Jämnt avstånd mellan milstolpar';
+  $('#map-years').replaceChildren(...(years ? ['1913','1941','1970','1998','2026'] : ['1913','2026']).map(year => node('span','',year)));
+  for (const button of $$('#scale-options button')) button.setAttribute('aria-pressed', String(button.dataset.scale === mapScale));
+  const last = events.at(-1).year;
+  const first = events[0].year;
+  const points = events.map((event, index) => {
+    const dot = node('span', 'map-node');
+    const part = years ? (event.year - first) / (last - first) : index / (events.length - 1);
+    dot.style.setProperty('--x', `${part * 100}%`);
+    dot.style.setProperty('--dot', eras[event.era].color);
+    dot.classList.toggle('in-era', event.era === events[selectedEvent].era);
+    dot.classList.toggle('chosen', index === selectedEvent);
+    return dot;
+  });
+  $('#timeline-map').replaceChildren(...points);
+}
+
+function scrollWithin(list, button) {
+  const frame = list.getBoundingClientRect();
+  const rect = button.getBoundingClientRect();
+  if (rect.top < frame.top) list.scrollTop -= frame.top - rect.top + 4;
+  if (rect.bottom > frame.bottom) list.scrollTop += rect.bottom - frame.bottom + 4;
+  if (rect.left < frame.left) list.scrollLeft -= frame.left - rect.left + 4;
+  if (rect.right > frame.right) list.scrollLeft += rect.right - frame.right + 4;
+}
+
+function selectEvent(index, {announce = true, focusList = false} = {}) {
+  if (index < 0 || index >= events.length) return;
+  const changedEra = events[selectedEvent].era !== events[index].era;
+  selectedEvent = index;
+  const event = events[index];
+  timeline.style.setProperty('--mark', eras[event.era].color);
+  for (const [i, button] of Array.from(eraNav.children).entries()) button.setAttribute('aria-pressed', String(i === event.era));
+  if (changedEra || !eventList.children.length) {
+    eventList.replaceChildren(...events.flatMap((item, i) => {
+      if (item.era !== event.era) return [];
+      const button = node('button');
+      button.type = 'button';
+      button.dataset.event = i;
+      button.append(node('span','',item.date), node('span','',item.short));
+      return [button];
+    }));
+  }
+  for (const button of eventList.children) {
+    const selected = Number(button.dataset.event) === index;
+    button.setAttribute('aria-pressed', String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    if (selected) {
+      scrollWithin(eventList, button);
+      if (focusList) button.focus({preventScroll:true});
+    }
+  }
+  $('#event-date').textContent = `${event.date} · ${eras[event.era].label}`;
+  $('#event-index').textContent = `${index + 1} / ${events.length}`;
+  $('#event-title').textContent = event.title;
+  $('#event-desc').textContent = event.desc;
+  $('#event-impact').textContent = event.impact;
+  $('#event-sources').replaceChildren(...event.src.map(citation));
+  $('#go-lab').hidden = !event.lab;
+  $('#go-lab').dataset.lab = event.lab ?? '';
+  eventPrev.disabled = index === 0;
+  eventNext.disabled = index === events.length - 1;
+  updateMap();
+  if (announce) $('#event-announce').textContent = `${event.date}. ${event.title}`;
+}
+
+eventList.addEventListener('click', input => {
+  const button = input.target.closest('button[data-event]');
+  if (button) selectEvent(Number(button.dataset.event));
+});
+eventList.addEventListener('keydown', input => {
+  const direction = {ArrowDown:1, ArrowUp:-1, ArrowRight:1, ArrowLeft:-1}[input.key];
+  if (!direction && input.key !== 'Home' && input.key !== 'End') return;
+  input.preventDefault();
+  input.stopPropagation();
+  const next = direction ? selectedEvent + direction : input.key === 'Home' ? 0 : events.length - 1;
+  selectEvent(next, {focusList:true});
+});
+function stepEvent(direction) {
+  selectEvent(selectedEvent + direction);
+  const current = direction < 0 ? eventPrev : eventNext;
+  if (current.disabled) (direction < 0 ? eventNext : eventPrev).focus({preventScroll:true});
+}
+eventPrev.addEventListener('click', () => stepEvent(-1));
+eventNext.addEventListener('click', () => stepEvent(1));
+$('#scale-options').addEventListener('click', event => {
+  const button = event.target.closest('button[data-scale]');
+  if (!button) return;
+  mapScale = button.dataset.scale;
+  updateMap();
+});
+selectEvent(0, {announce:false});
+
+const tabs = $$('.lab-tabs [role=tab]');
+const labColors = {ord:'#91edfa', attention:'#c2b7ff', bild:'#ffc995', verktyg:'#c1f59a'};
+function activateLab(id, focus = false) {
+  for (const button of tabs) {
+    const active = button.id === `tab-${id}`;
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
+    if (active && focus) button.focus();
+  }
+  $('.lab-frame').style.setProperty('--lab', labColors[id]);
+}
+for (const [index, tab] of tabs.entries()) {
+  tab.addEventListener('click', () => activateLab(tab.id.slice(4)));
+  tab.addEventListener('keydown', event => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const next = {ArrowLeft:(index + tabs.length - 1) % tabs.length, ArrowRight:(index + 1) % tabs.length, Home:0, End:tabs.length - 1}[event.key];
+    activateLab(tabs[next].id.slice(4), true);
+  });
+}
+$('#go-lab').addEventListener('click', () => activateLab($('#go-lab').dataset.lab));
+
+// First-order Markov model trained in the browser on the visible corpus.
+const corpus = [
+  'Vid havet glittrar vattnet.', 'Vid havet glittrar vågorna.', 'Om natten glittrar havet.',
+  'I gryningen glittrar havet stilla.', 'När vinden mojnar ligger havet stilla.',
+  'Havet väntar på vinden.', 'Havet väntar på båten.', 'Båten väntar vid fyren.',
+  'Vinden väntar över havet.', 'En fyr står vid havet.', 'Om natten sjunger havet.',
+  'Vid havet sjunger vinden.', 'Vattnet glittrar runt båten.', 'I skymningen ligger havet stilla.'
+];
+const transitions = new Map();
+for (const line of corpus) {
+  const tokens = line.toLocaleLowerCase('sv').match(/\p{L}+|\./gu);
+  for (let i = 0; i < tokens.length - 1; i++) {
+    const counts = transitions.get(tokens[i]) ?? new Map();
+    const next = tokens[i + 1];
+    counts.set(next, (counts.get(next) ?? 0) + 1);
+    transitions.set(tokens[i], counts);
+  }
+}
+$('#corpus').textContent = corpus.join(' ');
+const initialWords = ['vid','havet'];
+let words = [...initialWords];
+const wordOptions = $('#word-options');
+const drawWord = $('#word-draw');
+const undoWord = $('#word-undo');
+const temperature = $('#temperature');
+
+function prediction() {
+  const possibilities = transitions.get(words.at(-1));
+  if (!possibilities || words.length >= 32) return [];
+  const weighted = Array.from(possibilities, ([word,count]) => ({word, weight:Math.pow(count, 1 / Number(temperature.value))}));
+  const total = weighted.reduce((sum,item) => sum + item.weight, 0);
+  return weighted.map(item => ({word:item.word, probability:item.weight / total}))
+    .sort((a,b) => b.probability - a.probability || a.word.localeCompare(b.word, 'sv'));
+}
+function appendWord(word, moveFocus = false) {
+  words.push(word);
+  updateWords();
+  if (moveFocus) (wordOptions.querySelector('button') ?? $('#word-reset')).focus({preventScroll:true});
+}
+function updateWords() {
+  $('#temperature-value').textContent = sv.format(temperature.value);
+  const sentence = $('#sentence');
+  sentence.replaceChildren();
+  const renderedWords = words.map((word,index) => index ? word : word[0].toUpperCase() + word.slice(1));
+  const finalWord = renderedWords.pop();
+  const joined = renderedWords.join(' ');
+  if (joined) sentence.append(document.createTextNode(joined + (finalWord === '.' ? '' : ' ')));
+  sentence.append(node('strong', '', finalWord));
+  const nextWords = prediction();
+  if (nextWords.length) {
+    const cursor = node('span', 'cursor');
+    cursor.setAttribute('aria-hidden','true');
+    sentence.append(cursor);
+  }
+  drawWord.disabled = !nextWords.length;
+  undoWord.disabled = words.length === initialWords.length;
+  wordOptions.replaceChildren();
+  if (!nextWords.length) wordOptions.append(node('p', 'micro', words.at(-1) === '.' ? 'Mening klar' : 'Gräns nådd i demonstrationen'));
+  for (const {word, probability} of nextWords) {
+    const button = node('button');
+    button.type = 'button';
+    button.style.setProperty('--bar', `${probability * 100}%`);
+    button.append(node('span','',word === '.' ? 'Punkt (.)' : word), node('span','',percent.format(probability)));
+    button.addEventListener('click', event => appendWord(word, event.detail === 0));
+    wordOptions.append(button);
+  }
+}
+drawWord.addEventListener('click', () => {
+  const options = prediction();
+  let sample = Math.random();
+  const picked = options.find(item => (sample -= item.probability) <= 0) ?? options.at(-1);
+  if (picked) appendWord(picked.word);
+  if (drawWord.disabled) undoWord.focus({preventScroll:true});
+});
+undoWord.addEventListener('click', () => {
+  words.pop();
+  updateWords();
+  if (undoWord.disabled) drawWord.focus({preventScroll:true});
+});
+$('#word-reset').addEventListener('click', () => { words = [...initialWords]; updateWords(); });
+temperature.addEventListener('input', updateWords);
+updateWords();
+
+// Scaled dot-product attention with two sets of authored query/key vectors.
+const attentionTokens = ['Sälen','såg','båten','när','den','dök','under','ytan'];
+const heads = [
+  {queries:[[2,0],[1,2],[1,0],[-1,1],[3,-1],[2,0],[-1,1],[0,2]], keys:[[3,0],[0,1],[1,-1],[0,1],[0,0],[.4,0],[-1,1],[0,1]]},
+  {queries:[[1,1],[2,0],[0,1],[-1,1],[0,2],[-1,2],[2,1],[1,2]], keys:[[0,0],[1,.5],[0,2],[0,.5],[0,-.5],[-1,3],[-1,-1],[1,1]]}
+];
+let headIndex = 0;
+let queryIndex = 4;
+
+for (const [index, word] of attentionTokens.entries()) {
+  const button = node('button','',word);
+  button.type = 'button';
+  button.addEventListener('click', () => { queryIndex = index; updateAttention(); });
+  $('#attention-words').append(button);
+}
+function updateAttention() {
+  const {queries,keys} = heads[headIndex];
+  const query = queries[queryIndex];
+  const masked = $('#causal').checked;
+  const weights = keys.map(([x,y], index) => masked && index > queryIndex ? 0 : Math.exp((query[0] * x + query[1] * y) / Math.sqrt(2)));
+  const total = weights.reduce((sum,value) => sum + value, 0);
+  for (const [index, button] of Array.from($('#attention-words').children).entries()) button.setAttribute('aria-pressed', String(index === queryIndex));
+  $('#attention-bars').replaceChildren(...weights.map((weight,index) => {
+    const ratio = weight / total;
+    const cell = node('div', weight ? 'attention-cell' : 'attention-cell masked');
+    const heat = ratio ? 11 + ratio * 89 : 0;
+    cell.style.setProperty('--heat', `${heat}%`);
+    cell.style.setProperty('--cell-ink', heat >= 58 ? '#12162e' : '#fff');
+    cell.append(node('strong','',weight ? percent.format(ratio) : '–'), node('span','',attentionTokens[index]));
+    if (!weight) cell.title = 'Maskerad position';
+    return cell;
+  }));
+  $$('#heads button').forEach((button,index) => button.setAttribute('aria-pressed', String(headIndex === index)));
+  const biggest = weights.indexOf(Math.max(...weights));
+  $('#attention-summary').textContent = `”${attentionTokens[queryIndex]}” ger ordet ”${attentionTokens[biggest]}” störst vikt.`;
+}
+$('#heads').addEventListener('click', event => {
+  const button = event.target.closest('button[data-head]');
+  if (!button) return;
+  headIndex = Number(button.dataset.head);
+  updateAttention();
+});
+$('#causal').addEventListener('change', updateAttention);
+updateAttention();
+
+// Discrete prior over three original pixel scenes and a Gaussian noise model.
+const noiseCanvas = $('#noise-canvas');
+const cleanCanvas = $('#clean-canvas');
+const noiseAmount = $('#noise-amount');
+const motif = $('#motif');
+const artWidth = noiseCanvas.width;
+const artHeight = noiseCanvas.height;
+const palette = [
+  [[24,38,77],[241,130,120],[8,60,97],[111,218,231],[241,214,152]],
+  [[31,25,67],[223,107,140],[20,42,64],[83,112,142],[255,216,135]],
+  [[24,31,63],[64,101,150],[18,27,54],[36,161,190],[246,151,116]]
+];
+const mix = (a,b,t) => a.map((value,i) => value + (b[i] - value) * t);
+
+function scenePixel(kind,x,y) {
+  const [start,end,base,glint,light] = palette[kind];
+  const horizon = kind === 2 ? 24 : 23;
+  let color = y < horizon ? mix(start,end,y / horizon) : mix(glint,base,(y - horizon + 4) / 19);
+  const sunX = kind === 1 ? 35 : 37;
+  const sunY = kind === 1 ? 17 : 15;
+  if (kind !== 2 && y < horizon && Math.hypot((x-sunX)*.83,y-sunY) < 6) color = light;
+  if (kind === 0) {
+    const cliff = 25 + Math.sin(x*.39)*1.4 + x*.22;
+    if (x < 23 && y > cliff) color = mix([28,35,63],base,(y-cliff)/26);
+    if (y >= 11 && y <= 28 && Math.abs(x - 16) <= (y > 20 ? 2 : 1)) color = y % 6 < 2 ? [213,95,90] : [241,226,187];
+    if (y >= 9 && y <= 11 && Math.abs(x - 16) <= (y === 9 ? 1 : 2)) color = y === 11 ? light : [39,41,73];
+    if (x > 21 && y >= horizon && (x+3*y)%13 < 3) color = mix(color,glint,.48);
+  }
+  if (kind === 1) {
+    const ridgeline = Math.min(27 - Math.max(0,15 - Math.abs(x-16)*1.35), 30 - Math.max(0,17 - Math.abs(x-38)*1.28));
+    if (y >= ridgeline) color = mix(glint,base,Math.min(1,(y-ridgeline)/19+.22));
+    if (y >= ridgeline && y < ridgeline + 3 && ridgeline < 19) color = mix(glint,[242,220,231],.75);
+    if (y > 32 + Math.sin(x*.16)*1.9) color = [22,55,70];
+  }
+  if (kind === 2) {
+    const slot = Math.floor(x / 6);
+    const building = 9 + (slot * 13 + 5) % 14;
+    if (x%6 < 5 && y >= building && y < 33) {
+      color = mix(base,start,.3);
+      if ((x%6 === 1 || x%6 === 3) && y%4 === 1) color = (slot+y)%3 ? glint : light;
+    }
+    if (y >= 32 && (x+3*y)%17 < 4) color = mix(color,light,.57);
+    if ((x*3+y*5)%29 === 0) color = mix(color,[151,210,231],.63);
+  }
+  return color;
+}
+function randomSeed(seed) {
+  return () => {
+    seed = (Math.imul(1664525,seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+const models = palette.map((_,kind) => {
+  const pixels = [];
+  for (let y=0; y<artHeight; y++) for (let x=0; x<artWidth; x++) pixels.push(...scenePixel(kind,x,y));
+  return pixels;
+});
+let seed = 17;
+let noise;
+function setNoise() {
+  const random = randomSeed(seed);
+  noise = models[0].map(() => Math.sqrt(-2 * Math.log(Math.max(random(),1e-10))) * Math.cos(2 * Math.PI * random()));
+}
+function paint(canvas, rgb) {
+  const context = canvas.getContext('2d');
+  const frame = context.createImageData(artWidth,artHeight);
+  for (let pixel=0; pixel<artWidth*artHeight; pixel++) {
+    for (let channel=0; channel<3; channel++) frame.data[pixel*4+channel] = rgb[pixel*3+channel];
+    frame.data[pixel*4+3] = 255;
+  }
+  context.putImageData(frame,0,0);
+}
+function updateDiffusion() {
+  const amount = Number(noiseAmount.value);
+  const attenuation = 1 - amount/100;
+  const sigma = amount * 1.1;
+  const variance = Math.max(1,sigma**2);
+  const model = models[Number(motif.value)];
+  const noisy = model.map((value,i) => 127 + (value-127)*attenuation + sigma*noise[i]);
+  const errors = models.map(candidate => {
+    const local = [];
+    for (let i=0; i<candidate.length; i+=3) {
+      let squared = 0;
+      for (let channel=0; channel<3; channel++) {
+        squared += (noisy[i+channel]-127-(candidate[i+channel]-127)*attenuation)**2;
+      }
+      local.push(squared);
+    }
+    return local;
+  });
+  const estimate = [];
+  for (let y=0; y<artHeight; y++) for (let x=0; x<artWidth; x++) {
+    // A small neighbourhood gives uncertain areas a visibly softer estimate.
+    const scores = errors.map(local => {
+      let sum = 0;
+      for (let j=Math.max(0,y-2); j<=Math.min(artHeight-1,y+2); j++) {
+        for (let k=Math.max(0,x-2); k<=Math.min(artWidth-1,x+2); k++) sum += local[j*artWidth+k];
+      }
+      return -sum / (2*variance);
+    });
+    const best = Math.max(...scores);
+    const likelihoods = scores.map(score => Math.exp(score - best));
+    const total = likelihoods.reduce((sum,value) => sum + value,0);
+    const i = 3*(y*artWidth+x);
+    for (let channel=0;channel<3;channel++) {
+      estimate.push(models.reduce((sum,candidate,index) => sum + candidate[i+channel]*likelihoods[index]/total,0));
+    }
+  }
+  paint(noiseCanvas,noisy);
+  paint(cleanCanvas,estimate);
+  $('#noise-value').textContent = `${amount} %`;
+  $('#diffusion-status').textContent = `Frö ${seed} · ${amount === 100 ? 'Ingen motivsignal' : amount === 0 ? 'Motivsignalen dominerar' : 'Brus och motivsignal'}`;
+  $('#denoise').disabled = amount === 0;
+}
+noiseAmount.addEventListener('input',updateDiffusion);
+motif.addEventListener('change',updateDiffusion);
+$('#new-seed').addEventListener('click', () => { seed++; setNoise(); updateDiffusion(); });
+$('#denoise').addEventListener('click', () => {
+  noiseAmount.value = Math.max(0,Number(noiseAmount.value)-12);
+  updateDiffusion();
+  if ($('#denoise').disabled) noiseAmount.focus({preventScroll:true});
+});
+setNoise();
+updateDiffusion();
+
+// A local tool call with explicit permission and a separate source check.
+const toolLog = $('#tool-log');
+const toolPermission = $('#tool-permission');
+const nextTool = $('#tool-next');
+const toolLabels = ['Planera','Sök i arkivet','Kontrollera källan','Godkänn affischrad'];
+const archive = [
+  {kind:'Affischutkast', when:'10 maj', opens:'13.00'},
+  {kind:'Fastställd kalender', when:'12 maj', opens:'14.00'}
+];
+let toolStep = 0;
+let toolEntries = [];
+function showToolLog() {
+  const rows = toolEntries.length ? toolEntries : [['Uppdrag','Skriv en affischrad med havsutställningens öppningstid.']];
+  toolLog.replaceChildren(...rows.map(([state,content],index) => {
+    const row = node('li');
+    row.append(node('span','',state), node('p','',content));
+    if (index === rows.length - 1) row.setAttribute('aria-current','step');
+    return row;
+  }));
+  nextTool.textContent = toolLabels[toolStep] ?? 'Godkänd';
+  nextTool.disabled = toolStep >= toolLabels.length;
+  $('#tool-status').textContent = toolStep ? `Steg ${toolStep} av ${toolLabels.length}: ${toolEntries.at(-1)[0]}.` : 'Redo att köra';
+}
+function resetTool() {
+  toolEntries = [];
+  toolStep = 0;
+  showToolLog();
+}
+nextTool.addEventListener('click', () => {
+  const allowed = toolPermission.checked;
+  const candidates = [
+    ['Plan', 'Hämta öppningstiden och kontrollera vilken post som gäller.'],
+    allowed
+      ? ['Verktygssvar', archive.map(item => `${item.kind}, ${item.when}: kl. ${item.opens}.`).join(' ')]
+      : ['Åtkomst nekad','Arkivverktyget saknar läsbehörighet. Ingen öppningstid har hämtats.'],
+    allowed
+      ? ['Kontroll',`Den fastställda kalendern är nyare och har företräde. Utkastets ${archive[0].opens} stryks.`]
+      : ['Kontroll','Öppningstiden är obekräftad. Affischraden behöver utelämna klockslaget.'],
+    allowed
+      ? ['Affischrad',`Havet väntar! Havsutställningen öppnar kl. ${archive[1].opens}.`]
+      : ['Affischrad','Havet väntar! Välkommen till havsutställningen.']
+  ];
+  toolEntries.push(candidates[toolStep]);
+  toolStep++;
+  showToolLog();
+  if (nextTool.disabled) $('#tool-reset').focus({preventScroll:true});
+});
+toolPermission.addEventListener('change', () => {
+  if (toolStep > 1) resetTool();
+  $('#tool-status').textContent = toolPermission.checked ? 'Läsning tillåten.' : 'Läsning avstängd.';
+});
+$('#tool-reset').addEventListener('click',resetTool);
+showToolLog();
+
+// Chapter navigation also works when the file is opened directly from disk.
+const chapters = $$('.chapter');
+const chapterLinks = $$('.chapter-nav a');
+const keys = $('#keys');
+const screen = $('#screen');
+const presentNav = $('.present-nav');
+const presentPrev = $('#present-prev');
+const presentNext = $('#present-next');
+let currentChapter = 0;
+let presenting = false;
+let nativeFullscreen = false;
+
+function setCurrent(index) {
+  currentChapter = index;
+  chapterLinks.forEach((link,i) => {
+    if (i === index) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+  chapters.forEach((chapter,i) => chapter.classList.toggle('active-chapter', i === index));
+  presentPrev.disabled = index === 0;
+  presentNext.disabled = index === chapters.length - 1;
+  $('#present-pos').textContent = `${index + 1} / ${chapters.length}`;
+}
+function moveTo(index, {focus = true, hash = true} = {}) {
+  index = Math.max(0,Math.min(index,chapters.length - 1));
+  setCurrent(index);
+  const chapter = chapters[index];
+  if (hash && location.hash !== `#${chapter.id}`) history.pushState(null,'',`#${chapter.id}`);
+  if (index === 0) window.scrollTo(0,0);
+  else chapter.scrollIntoView({block:'start'});
+  if (focus) chapter.querySelector('h1,h2').focus({preventScroll:true});
+}
+function visitSource(id, {focus = true, hash = true} = {}) {
+  const row = document.getElementById(id);
+  if (!row) return;
+  if (row.hidden) {
+    sourceSearch.value = '';
+    filterSources();
+  }
+  setCurrent(chapters.length-1);
+  if (hash && location.hash !== `#${id}`) history.pushState(null,'',`#${id}`);
+  row.scrollIntoView({block:'start'});
+  if (focus) row.focus({preventScroll:true});
+}
+function visitHash() {
+  const id = location.hash.slice(1);
+  if (id.startsWith('src-')) {
+    visitSource(id, {focus:false, hash:false});
+    return;
+  }
+  const index = chapters.findIndex(chapter => chapter.id === id);
+  if (index >= 0 || !id) moveTo(Math.max(0,index), {focus:false, hash:false});
+}
+window.addEventListener('popstate',visitHash);
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) return;
+  const link = event.target.closest('a[href^="#"]');
+  if (!link) return;
+  const id = link.getAttribute('href').slice(1);
+  if (id.startsWith('src-')) {
+    event.preventDefault();
+    visitSource(id);
+    return;
+  }
+  const index = chapters.findIndex(chapter => chapter.id === id);
+  if (index < 0) return;
+  event.preventDefault();
+  moveTo(index);
+});
+
+function refreshScroll() {
+  const height = document.documentElement.scrollHeight - innerHeight;
+  const progress = height > 0 ? Math.max(0,Math.min(1,scrollY/height)) : 0;
+  $('#read-progress').style.transform = `scaleX(${presenting ? (currentChapter+1)/chapters.length : progress})`;
+  if (presenting) return;
+  // Track the chapter as its heading reaches the upper part of the screen.
+  const activation = $('.header').offsetHeight + Math.min(innerHeight*.2,150);
+  let index = 0;
+  for (const [i, chapter] of chapters.entries()) if (chapter.getBoundingClientRect().top <= activation) index = i;
+  if (index !== currentChapter) setCurrent(index);
+}
+let scrollQueued = false;
+window.addEventListener('scroll', () => {
+  if (scrollQueued) return;
+  scrollQueued = true;
+  requestAnimationFrame(() => { scrollQueued = false; refreshScroll(); });
+}, {passive:true});
+window.addEventListener('resize',refreshScroll);
+
+async function setPresenting(on, fallbackFocus = true) {
+  if (on === presenting) return;
+  const index = currentChapter;
+  presenting = on;
+  document.body.classList.toggle('presenting',on);
+  screen.setAttribute('aria-pressed',String(on));
+  $('.screen-label').textContent = on ? 'Avsluta' : 'Presentera';
+  presentNav.hidden = !on;
+  moveTo(index, {focus:on, hash:false});
+  refreshScroll();
+  if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+    try {
+      await document.documentElement.requestFullscreen();
+      nativeFullscreen = true;
+    } catch { /* The chapter view remains available without browser fullscreen. */ }
+  }
+  if (!on) {
+    if (document.fullscreenElement && nativeFullscreen) await document.exitFullscreen().catch(() => {});
+    nativeFullscreen = false;
+    if (fallbackFocus) screen.focus({preventScroll:true});
+  }
+}
+screen.addEventListener('click', () => setPresenting(!presenting));
+$('#present-close').addEventListener('click', () => setPresenting(false));
+presentPrev.addEventListener('click', () => { moveTo(currentChapter-1); refreshScroll(); });
+presentNext.addEventListener('click', () => { moveTo(currentChapter+1); refreshScroll(); });
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && presenting && nativeFullscreen) setPresenting(false);
+});
+$('#help').addEventListener('click', () => keys.showModal());
+document.addEventListener('keydown', event => {
+  if (keys.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  if (event.target.closest('input,select,textarea,[contenteditable="true"]')) return;
+  if (event.key === '?') {
+    event.preventDefault();
+    keys.showModal();
+  } else if (event.key.toLowerCase() === 'f') {
+    event.preventDefault();
+    setPresenting(!presenting);
+  } else if (event.key === 'Escape' && presenting) {
+    event.preventDefault();
+    setPresenting(false);
+  } else if (/^[1-5]$/.test(event.key)) {
+    event.preventDefault();
+    moveTo(Number(event.key)-1);
+    refreshScroll();
+  } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    moveTo(currentChapter + (event.key === 'ArrowLeft' ? -1 : 1));
+    refreshScroll();
+  }
+});
+
+// Cover artwork, a deterministic illustration from discrete states to a landscape.
+function drawHero() {
+  const canvas = $('#hero-canvas');
+  const ctx = canvas.getContext('2d');
+  const {width:w,height:h} = canvas;
+  const random = randomSeed(1303);
+  const bg = ctx.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,'#101a31');
+  bg.addColorStop(.47,'#10192d');
+  bg.addColorStop(1,'#162647');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,w,h);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#829cd51c';
+  ctx.beginPath();
+  for (let x=20; x<w; x+=24) {ctx.moveTo(x,0);ctx.lineTo(x,h-30);}
+  for (let y=14; y<h-30; y+=24) {ctx.moveTo(0,y);ctx.lineTo(w,y);}
+  ctx.stroke();
+
+  const glow = ctx.createRadialGradient(525,260,20,530,265,260);
+  glow.addColorStop(0,'#456bdd48');
+  glow.addColorStop(.65,'#364f9a20');
+  glow.addColorStop(1,'#18295200');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle = '#8badf048';
+  for (let x=37;x<w-25;x+=107) {
+    ctx.setLineDash([3,6]);
+    ctx.beginPath();ctx.moveTo(x,38);ctx.lineTo(x,h-34);ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  function path(points, color, size = 1) {
+    ctx.beginPath();
+    points.forEach(([x,y],index) => index ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+    ctx.strokeStyle=color;
+    ctx.lineWidth=size;
+    ctx.stroke();
+  }
+
+  // The linked nodes begin as a few discrete symbol transitions.
+  const origins = [[41,215],[42,264],[42,311],[75,190],[76,242],[77,292],[104,215],[105,271],[106,321],[139,234],[140,286]];
+  const edges = [[0,3],[0,4],[1,4],[1,5],[2,5],[3,6],[4,6],[4,7],[5,7],[5,8],[6,9],[7,9],[7,10],[8,10]];
+  edges.forEach(([a,b],i) => path([origins[a],origins[b]],i%3 ? '#82d8f66a' : '#a9eeffab',i%3 ? 1:1.6));
+  for (const [i,[x,y]] of origins.entries()) {
+    ctx.fillStyle=i%3===0?'#b8f6fd':'#67c8f0';
+    ctx.fillRect(x-3,y-3,6,6);
+    ctx.strokeStyle='#80e4f23f';
+    ctx.strokeRect(x-6,y-6,12,12);
+  }
+
+  // Attention-like paths cross and widen before reaching the generated space.
+  for (let i=0; i<30; i++) {
+    const y = 248+(i-15)*5.9;
+    const bend = (i-14)*14 + 155;
+    const endX = 341 + random()*117;
+    const endY = 263 + (i-14)*5.5 + (random()-.5)*42;
+    ctx.beginPath();
+    ctx.moveTo(132 + random()*12,y);
+    ctx.bezierCurveTo(201,285+(15-i)*7,253,bend,endX,endY);
+    ctx.strokeStyle=i%5===0?'#adf4ffbd':i%2?'#72c9ee60':'#a6a0fa75';
+    ctx.lineWidth=i%5===0?1.6:.85;
+    ctx.stroke();
+  }
+  for (let i=0;i<330;i++) {
+    const x=115+random()*558;
+    const spread=x<400?40+(x-115)*.26:125;
+    const y=258 + (random()+random()-1)*spread;
+    ctx.fillStyle = i%4===0 ? '#c0ecffbf' : '#7c9deb65';
+    const size=i%21===0?3:1.4;
+    ctx.fillRect(x,y,size,size);
+  }
+
+  // Wireframe terrain with a horizon. The dot positions are generated from height.
+  const terrain = (u,v) => {
+    const hill = Math.exp(-((u-.29)**2*17+(v-.47)**2*12))*46;
+    const crest = Math.exp(-((u-.73)**2*24+(v-.56)**2*11))*88;
+    return hill+crest+Math.sin(12*u+5*v)*6+Math.sin(13*v-10*u)*4;
+  };
+  const project = (u,v) => [520 + (u-.50)*(162+v*238) + v*23, 215+v*196-terrain(u,v)];
+  for (let row=0;row<=23;row++) {
+    const v=row/23;
+    const points=[];
+    for (let col=0;col<=38;col++) points.push(project(col/38,v));
+    path(points,row%4===0?'#aac6ffb0':'#798be971',row%4===0?1.25:.8);
+  }
+  for (let col=0;col<=30;col++) {
+    const u=col/30;
+    const points=[];
+    for (let row=0;row<=32;row++) points.push(project(u,row/32));
+    path(points,col%5===0?'#a5b6ffad':'#7b8ee780',col%5===0?1.15:.7);
+  }
+  const star = ctx.createRadialGradient(558,156,0,558,156,64);
+  star.addColorStop(0,'#b4e6ff68');
+  star.addColorStop(1,'#8cc6ee00');
+  ctx.fillStyle=star;
+  ctx.fillRect(491,89,134,134);
+  for (const radius of [22,36,49]) {
+    ctx.beginPath();
+    ctx.arc(558,156,radius,0,Math.PI*2);
+    ctx.strokeStyle=radius===22?'#bcdcffaa':'#9fb6f04b';
+    ctx.lineWidth=1;
+    ctx.stroke();
+  }
+  path([[515,156],[601,156]],'#a0cdff86');
+  path([[558,112],[558,200]],'#a0cdff86');
+  ctx.fillStyle='#c9efff';
+  ctx.fillRect(555,153,6,6);
+  ctx.font='12px ui-monospace,monospace';
+  ctx.fillStyle='#a7c0e7';
+  ctx.fillText('A  B  A  ?',42,149);
+  ctx.fillText('P(nästa | kontext)',161,377);
+  ctx.fillText('miljö(t + 1)',545,456);
+  path([[30,h-35],[w-24,h-35]],'#8cabeb4f');
+}
+drawHero();
+setCurrent(0);
+requestAnimationFrame(() => {
+  if (location.hash) visitHash();
+  refreshScroll();
+});
+
+</script>
+</body>
+</html>

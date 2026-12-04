@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Generativ AI – från start till idag</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#f4f4f0; --surface:#ffffff; --surface2:#eceee9; --ink:#16181d; --muted:#5a5f68;
+        --line:#d9d9d2; --accent:#b45309; --accent-ink:#ffffff;
+        --screen-bg:#0a0e0b; --screen-ink:#9df0bb; --screen-dim:#5da878;
+        --good:#15803d; --bad:#b91c1c;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0c0e11; --surface:#15181d; --surface2:#1d2127; --ink:#f1f0ea; --muted:#a6abb4;
+          --line:#282c33; --accent-ink:#0c0e11;
+          --good:#4ade80; --bad:#f87171;
+          color-scheme: dark;
+        }
+      }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Public Sans", system-ui, sans-serif; font-size:16.5px; line-height:1.55;
+        -webkit-font-smoothing:antialiased;
+      }
+      .mono{ font-family:"IBM Plex Mono", ui-monospace, monospace; }
+      h1,h2{ font-family:"Bricolage Grotesque","Public Sans",sans-serif; line-height:1.04; letter-spacing:-0.01em; margin:0; }
+      p{ margin:0; }
+      button{ font:inherit; cursor:pointer; }
+      :focus-visible{ outline:3px solid var(--accent); outline-offset:2px; border-radius:6px; }
+
+      /* ---------- top progress ---------- */
+      #progress{ position:fixed; top:0; left:0; height:4px; background:var(--accent); width:0%; z-index:60; transition:width .45s ease, background .45s ease; }
+
+      /* ---------- prompt bar ---------- */
+      .promptbar{
+        position:sticky; top:0; z-index:50; background:color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+      }
+      .promptbar-in{ max-width:1120px; margin:0 auto; padding:10px 16px; display:flex; gap:10px; align-items:center; }
+      .prompt-form{ flex:1; display:flex; gap:8px; align-items:stretch; min-width:0; }
+      .prompt-wrap{
+        flex:1; min-width:0; display:flex; align-items:center; gap:9px; background:var(--surface);
+        border:1.5px solid var(--line); border-radius:999px; padding:0 6px 0 16px;
+        transition:border-color .3s;
+      }
+      .prompt-wrap:focus-within{ border-color:var(--accent); }
+      .prompt-wrap .spark{ color:var(--accent); font-weight:700; }
+      #promptInput{ flex:1; border:0; background:transparent; color:var(--ink); font:inherit; font-size:15px; min-height:2.5rem; }
+      #promptInput:focus{ outline:none; }
+      #promptInput::placeholder{ color:var(--muted); }
+      .prompt-go{
+        border:0; border-radius:999px; background:var(--accent); color:var(--accent-ink);
+        font-weight:700; padding:0 18px; font-size:14.5px; transition:background .3s; white-space:nowrap; flex:none;
+      }
+      #promptInput{ min-width:0; }
+      .slide-meta{ display:flex; align-items:center; gap:8px; white-space:nowrap; }
+      .era-chip{
+        font-family:"IBM Plex Mono",monospace; font-size:12px; font-weight:600; letter-spacing:.04em;
+        background:var(--accent); color:var(--accent-ink); border-radius:999px; padding:6px 12px; transition:background .3s;
+      }
+      .counter{ font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--muted); }
+      .prompt-hint{ max-width:1120px; margin:0 auto; padding:0 16px 9px; font-size:12.5px; color:var(--muted); display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+      .hint-chip{ border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:4px 11px; font-size:12.5px; min-height:2rem; }
+      .hint-chip:hover{ color:var(--ink); border-color:var(--accent); }
+
+      /* ---------- stage & slides ---------- */
+      #stage{ max-width:1120px; margin:0 auto; padding:30px 16px 26px; }
+      .slide{ display:none; }
+      .slide.active{ display:block; animation:slideIn .45s ease both; }
+      @keyframes slideIn{ from{ opacity:0; transform:translateY(14px);} to{ opacity:1; transform:none;} }
+      .slide-head{ margin-bottom:22px; }
+      .kicker{
+        font-family:"IBM Plex Mono",monospace; font-size:12.5px; font-weight:600; letter-spacing:.14em;
+        text-transform:uppercase; color:var(--accent); margin-bottom:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      }
+      .kicker .hud{ color:var(--muted); letter-spacing:.02em; text-transform:none; font-weight:400; }
+      .slide h2{ font-size:clamp(30px, 5.2vw, 52px); font-weight:800; max-width:16em; }
+      .slide h2 .cursor{ display:inline-block; width:.55em; height:.85em; background:var(--accent); vertical-align:-.08em; margin-left:3px; animation:blink 1s steps(1) infinite; }
+      @keyframes blink{ 50%{ opacity:0; } }
+      .lede{ font-size:clamp(16.5px, 2vw, 19.5px); color:var(--muted); max-width:38em; margin-top:12px; }
+      .lede strong, .body-copy strong{ color:var(--ink); }
+      .cols{ display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start; }
+      @media (max-width:840px){ .cols{ grid-template-columns:1fr; } }
+      .body-copy{ display:grid; gap:13px; font-size:16.5px; }
+      .fact{
+        border-top:2px solid var(--accent); padding-top:10px; margin-top:4px;
+        font-size:14.5px; color:var(--muted);
+      }
+      .fact b{ color:var(--ink); }
+      .milestones{ list-style:none; margin:6px 0 0; padding:0; display:grid; gap:0; }
+      .milestones li{ display:grid; grid-template-columns:74px 1fr; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+      .milestones li:last-child{ border-bottom:0; }
+      .milestones .yr{ font-family:"IBM Plex Mono",monospace; font-weight:600; color:var(--accent); font-size:14.5px; padding-top:2px; }
+      .milestones .tx{ font-size:15px; }
+      .milestones .tx span{ color:var(--muted); display:block; font-size:14px; }
+
+      /* ---------- generic demo card ---------- */
+      .lab{
+        background:var(--surface); border:1px solid var(--line); border-radius:18px; overflow:hidden;
+      }
+      .lab-head{
+        display:flex; align-items:center; justify-content:space-between; gap:10px;
+        padding:12px 16px; border-bottom:1px solid var(--line); background:var(--surface2);
+      }
+      .lab-head .t{ font-family:"IBM Plex Mono",monospace; font-size:12.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+      .lab-head .live{ font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--good); display:flex; align-items:center; gap:6px; }
+      .lab-head .live::before{ content:""; width:8px; height:8px; border-radius:50%; background:var(--good); animation:blink 1.6s steps(1) infinite; }
+      .lab-body{ padding:16px; display:grid; gap:13px; }
+      .lab-note{ font-size:13px; color:var(--muted); border-top:1px dashed var(--line); padding-top:10px; }
+      .btn{
+        border:1.5px solid var(--ink); background:var(--ink); color:var(--bg); border-radius:999px;
+        padding:9px 20px; font-weight:700; font-size:15px; min-height:2.75rem;
+      }
+      .btn.ghost{ background:transparent; color:var(--ink); }
+      .btn.accent{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+      .btn:active{ transform:scale(.98); }
+      .btn-row{ display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
+
+      /* ---------- ELIZA terminal ---------- */
+      .terminal{
+        background:var(--screen-bg); color:var(--screen-ink); border-radius:14px; padding:16px;
+        font-family:"IBM Plex Mono",monospace; font-size:14px; line-height:1.65;
+        height:308px; overflow-y:auto; position:relative;
+      }
+      .terminal::after{
+        content:""; position:absolute; inset:0; pointer-events:none; border-radius:14px;
+        background:repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px);
+      }
+      .terminal .who{ color:var(--screen-dim); }
+      .terminal .msg{ margin-bottom:9px; white-space:pre-wrap; word-break:break-word; }
+      .term-form{ display:flex; gap:8px; }
+      .term-form input{
+        flex:1; background:var(--screen-bg); color:var(--screen-ink); border:1.5px solid var(--line);
+        border-radius:10px; padding:9px 13px; font-family:"IBM Plex Mono",monospace; font-size:14px; min-height:2.75rem;
+      }
+      .chips{ display:flex; gap:7px; flex-wrap:wrap; }
+      .chip{
+        border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px;
+        padding:6px 13px; font-size:13.5px; min-height:2.25rem;
+      }
+      .chip:hover{ border-color:var(--accent); }
+
+      /* ---------- Markov ---------- */
+      .markov-out{
+        font-family:"Bricolage Grotesque",sans-serif; font-size:clamp(21px,3vw,27px); font-weight:600;
+        line-height:1.3; min-height:3.4em; padding:6px 2px;
+      }
+      .markov-out .frag{ background:color-mix(in srgb, var(--accent) 16%, transparent); border-radius:4px; padding:0 2px; }
+      input[type="range"]{ accent-color:var(--accent); width:100%; min-height:2.5rem; cursor:pointer; }
+      .range-lab{ display:flex; justify-content:space-between; font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted); }
+
+      /* ---------- GAN ---------- */
+      .gan-wrap{ display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:center; }
+      @media (max-width:520px){ .gan-wrap{ grid-template-columns:1fr; justify-items:center; } }
+      #ganCanvas{ background:#101216; border-radius:12px; width:216px; height:216px; }
+      .meter{ height:12px; background:var(--surface2); border-radius:99px; overflow:hidden; border:1px solid var(--line); }
+      .meter > div{ height:100%; background:var(--accent); width:10%; transition:width .5s ease; }
+      .gan-stats{ display:grid; gap:9px; font-size:14.5px; width:100%; }
+      .gan-stats .row{ display:flex; justify-content:space-between; gap:10px; }
+      .gan-stats .row b{ font-family:"IBM Plex Mono",monospace; }
+
+      /* ---------- Attention ---------- */
+      .att-stage{ position:relative; padding-top:64px; }
+      #attSvg{ position:absolute; top:0; left:0; width:100%; height:64px; overflow:visible; }
+      .att-words{ display:flex; flex-wrap:wrap; gap:7px; position:relative; }
+      .att-word{
+        border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:10px;
+        padding:8px 13px; font-weight:600; font-size:15.5px; min-height:2.75rem;
+      }
+      .att-word.sel{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+      .att-bars{ display:grid; gap:6px; }
+      .att-bar-row{ display:grid; grid-template-columns:86px 1fr 44px; gap:10px; align-items:center; font-size:13.5px; }
+      .att-bar-row .bar{ height:9px; background:var(--surface2); border-radius:99px; overflow:hidden; }
+      .att-bar-row .bar > div{ height:100%; background:var(--accent); transition:width .35s ease; }
+      .att-bar-row .pct{ font-family:"IBM Plex Mono",monospace; color:var(--muted); text-align:right; }
+
+      /* ---------- Chart ---------- */
+      .chart-wrap{ width:100%; }
+      .chart-wrap svg{ width:100%; height:auto; display:block; }
+      .chart-cap{ font-size:13px; color:var(--muted); margin-top:8px; }
+
+      /* ---------- Diffusion ---------- */
+      .diff-wrap{ display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:center; }
+      @media (max-width:520px){ .diff-wrap{ grid-template-columns:1fr; justify-items:center; } }
+      #diffCanvas{ width:216px; height:216px; border-radius:12px; image-rendering:pixelated; background:#101216; }
+      .step-big{ font-family:"Bricolage Grotesque",sans-serif; font-size:34px; font-weight:800; line-height:1; }
+      .step-big small{ font-size:15px; color:var(--muted); font-weight:600; }
+
+      /* ---------- Token predictor ---------- */
+      .story{
+        font-family:"Bricolage Grotesque",sans-serif; font-size:clamp(20px,2.8vw,25px); font-weight:600; line-height:1.4;
+        background:var(--surface2); border-radius:12px; padding:16px;
+      }
+      .story .picked{ color:var(--accent); }
+      .tok-options{ display:grid; gap:8px; }
+      .tok-opt{
+        display:grid; grid-template-columns:1fr auto; gap:6px 12px; text-align:left; width:100%;
+        border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:12px; padding:10px 14px;
+      }
+      .tok-opt:hover{ border-color:var(--accent); }
+      .tok-opt .w{ font-weight:700; font-size:15.5px; }
+      .tok-opt .p{ font-family:"IBM Plex Mono",monospace; font-size:13.5px; color:var(--muted); }
+      .tok-opt .bar{ grid-column:1 / -1; height:8px; background:var(--surface2); border-radius:99px; overflow:hidden; }
+      .tok-opt .bar > div{ height:100%; background:var(--accent); transition:width .3s ease; }
+
+      /* ---------- Modality grid ---------- */
+      .mod-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+      @media (max-width:840px){ .mod-grid{ grid-template-columns:repeat(2,1fr); } }
+      @media (max-width:480px){ .mod-grid{ grid-template-columns:1fr; } }
+      .mod{
+        background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:17px;
+        display:grid; gap:7px; align-content:start; text-align:left; color:var(--ink); width:100%;
+      }
+      .mod:hover{ border-color:var(--accent); }
+      .mod .ic{ width:40px; height:40px; border-radius:11px; background:color-mix(in srgb, var(--accent) 15%, transparent); display:grid; place-items:center; color:var(--accent); }
+      .mod .ic svg{ width:22px; height:22px; }
+      .mod b{ font-size:16.5px; }
+      .mod span{ font-size:14px; color:var(--muted); }
+      .mod .yr{ font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--accent); font-weight:600; }
+      .mod-detail{
+        grid-column:1 / -1; background:var(--surface2); border-radius:14px; padding:15px 17px; font-size:15px; display:none;
+      }
+      .mod-detail.show{ display:block; }
+
+      /* ---------- Principles / quiz ---------- */
+      .principles{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:22px; }
+      @media (max-width:840px){ .principles{ grid-template-columns:1fr; } }
+      .principle{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:17px; }
+      .principle .n{ font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--accent); font-weight:600; letter-spacing:.1em; }
+      .principle b{ display:block; font-size:17px; margin:5px 0 5px; }
+      .principle p{ font-size:14.5px; color:var(--muted); }
+      .quiz-q{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:17px; margin-bottom:12px; }
+      .quiz-q b{ display:block; margin-bottom:10px; font-size:16.5px; }
+      .quiz-opts{ display:grid; gap:8px; }
+      .quiz-opt{
+        text-align:left; border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
+        border-radius:11px; padding:10px 14px; font-size:15px; width:100%;
+      }
+      .quiz-opt:hover{ border-color:var(--accent); }
+      .quiz-opt.right{ border-color:var(--good); background:color-mix(in srgb, var(--good) 12%, var(--surface)); }
+      .quiz-opt.wrong{ border-color:var(--bad); background:color-mix(in srgb, var(--bad) 10%, var(--surface)); }
+      .quiz-opt:disabled{ cursor:default; opacity:.92; }
+      .quiz-why{ font-size:14px; color:var(--muted); margin-top:9px; display:none; }
+      .quiz-why.show{ display:block; }
+      #quizScore{ font-family:"Bricolage Grotesque",sans-serif; font-size:22px; font-weight:800; display:none; }
+      #quizScore.show{ display:block; }
+
+      /* ---------- Finale generator ---------- */
+      .finale-out{
+        font-family:"Bricolage Grotesque",sans-serif; font-size:clamp(20px,3vw,27px); font-weight:600; line-height:1.42;
+        min-height:4.6em; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px;
+      }
+      .seg-row{ display:flex; gap:8px; flex-wrap:wrap; }
+      .seg{
+        border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px;
+        padding:8px 17px; font-weight:600; font-size:14.5px;
+      }
+      .seg.sel{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+      .sources{ font-size:13.5px; color:var(--muted); margin-top:20px; display:grid; gap:5px; }
+      .sources a{ color:var(--accent); }
+
+      /* ---------- bottom controls ---------- */
+      .controls{
+        position:sticky; bottom:0; z-index:50; background:color-mix(in srgb, var(--bg) 90%, transparent);
+        backdrop-filter:blur(10px); border-top:1px solid var(--line);
+      }
+      .controls-in{ max-width:1120px; margin:0 auto; padding:10px 16px 12px; }
+      .nav-row{ display:flex; align-items:center; gap:10px; }
+      .nav-btn{
+        border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px;
+        padding:9px 18px; font-weight:700; font-size:14.5px; display:flex; align-items:center; gap:7px; min-height:2.75rem;
+      }
+      .nav-btn:hover{ border-color:var(--accent); }
+      .nav-btn:disabled{ opacity:.35; cursor:default; }
+      .nav-btn.next{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); margin-left:auto; }
+      .dots{ display:flex; gap:5px; flex:1; justify-content:center; flex-wrap:wrap; min-width:0; }
+      .dot{ width:34px; height:34px; border-radius:50%; border:0; background:transparent; display:grid; place-items:center; padding:0; }
+      .dot::before{ content:""; width:9px; height:9px; border-radius:50%; background:var(--line); transition:all .3s; }
+      .dot.on::before{ background:var(--accent); width:22px; border-radius:99px; }
+      .tl{ margin-top:8px; }
+      .tl-labels{ display:flex; justify-content:space-between; font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:var(--muted); margin-top:2px; }
+      .tl-labels span{ text-align:center; }
+      @media (max-width:640px){ .tl-labels span:nth-child(even){ display:none; } .counter{ display:none; } .era-chip{ display:none; } .dots{ display:none; } .slide-meta{ display:none; } }
+      .kbd-hint{ text-align:center; font-size:12px; color:var(--muted); padding:14px 16px 20px; }
+      @media (max-width:840px){ .kbd-hint{ display:none; } }
+
+      @media (prefers-reduced-motion: reduce){
+        .slide.active{ animation:none; }
+        .slide h2 .cursor{ animation:none; }
+        html{ scroll-behavior:auto; }
+        *{ transition:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="progress" aria-hidden="true"></div>
+
+    <div class="promptbar">
+      <div class="promptbar-in">
+        <form class="prompt-form" id="promptForm">
+          <div class="prompt-wrap">
+            <span class="spark" aria-hidden="true">✦</span>
+            <input id="promptInput" type="text" autocomplete="off" placeholder="Prompta presentationen… t.ex. ”visa GAN” eller ”hoppa till 2017”" aria-label="Prompta presentationen för att hoppa till ett ämne" />
+            <button class="prompt-go" type="submit">Generera →</button>
+          </div>
+        </form>
+        <div class="slide-meta">
+          <span class="era-chip" id="eraChip">START</span>
+          <span class="counter" id="slideCounter">1 / 11</span>
+        </div>
+      </div>
+      <div class="prompt-hint" id="promptHint">
+        <span>Testa:</span>
+        <button class="hint-chip" data-q="eliza">”prata med ELIZA”</button>
+        <button class="hint-chip" data-q="diffusion">”hur görs en bild?”</button>
+        <button class="hint-chip" data-q="chatgpt">”när slog det igenom?”</button>
+        <button class="hint-chip" data-q="quiz">”testa mig”</button>
+      </div>
+    </div>
+
+    <main id="stage">
+
+      <!-- ============ 0 · START ============ -->
+      <section class="slide" data-title="En presentation som genererar sig själv">
+        <div class="slide-head">
+          <div class="kicker"><span>Generativ AI · 1948 → idag</span><span class="hud" id="hud0"></span></div>
+          <h2 data-type>En presentation som genererar sig själv</h2>
+          <p class="lede">Det här är inte en vanlig presentation. Rubrikerna skrivs <strong>token för token</strong> framför dina ögon, varje era har ett <strong>fungerande mini-lab</strong> du kan leka med — och hela sidans utseende utvecklas i takt med historien, från grön terminaltext 1966 till dagens multimodala gränssnitt.</p>
+        </div>
+        <div class="cols">
+          <div class="body-copy">
+            <p><strong>Generativ AI</strong> är system som inte bara analyserar det som finns — de <strong>skapar nytt</strong>: text, bilder, musik, kod, film och hela världar. På drygt 75 år gick tekniken från några hundra handskrivna regler till modeller med hundratals miljarder parametrar.</p>
+            <p>Resan du ska göra har fyra vändpunkter: <strong>statistiken</strong> (slump med minne), <strong>reglerna</strong> (en illusion av förståelse), <strong>nätverken</strong> (maskiner som lär sig själva) och <strong>skalan</strong> (när mängden plötsligt blev kvalitet).</p>
+            <p>Så navigerar du: använd pilarna längst ner, dra i tidslinjen, tryck på tangenterna ← → — eller <strong>prompta presentationen</strong> i fältet högst upp, precis som du promptar en AI.</p>
+            <div class="fact"><b>Den smarta detaljen:</b> varje lab i presentationen körs med samma princip som sin era. Markov-generatorn använder statistik från 1948. ELIZA svarar med regler från 1966. Token-väljaren räknar med riktig softmax-matematik. Inga filmer, inga fejkade demos — allt genereras live i din webbläsare.</div>
+          </div>
+          <div class="lab">
+            <div class="lab-head"><span class="t">Resplanen · 11 stopp</span><span class="live">interaktiv</span></div>
+            <div class="lab-body">
+              <ul class="milestones">
+                <li><span class="yr">1948</span><span class="tx"><b>Markov-labbet</b><span>Generera text med ren statistik</span></span></li>
+                <li><span class="yr">1966</span><span class="tx"><b>ELIZA</b><span>Prata med historiens första chattbot</span></span></li>
+                <li><span class="yr">2014</span><span class="tx"><b>GAN-duellen</b><span>Förfalskaren mot detektorn</span></span></li>
+                <li><span class="yr">2017</span><span class="tx"><b>Attention</b><span>Se vilka ord som ”lyssnar” på varandra</span></span></li>
+                <li><span class="yr">2022</span><span class="tx"><b>Diffusion</b><span>Skruva fram en bild ur rent brus</span></span></li>
+                <li><span class="yr">2022</span><span class="tx"><b>ChatGPT-ögonblicket</b><span>Styr en språkmodell med temperatur</span></span></li>
+              </ul>
+              <div class="btn-row"><button class="btn accent" data-goto="1">Starta resan →</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 1 · MARKOV ============ -->
+      <section class="slide" data-title="Statistiken smyger in: slump med minne">
+        <div class="slide-head">
+          <div class="kicker"><span>Era 1 · Statistiken · 1948–2000</span><span class="hud" id="hud1"></span></div>
+          <h2 data-type>Statistiken smyger in: slump med minne</h2>
+          <p class="lede">Redan 1948 lät Claude Shannon en enkel sannolikhetsmaskin skriva engelska: räkna hur ofta ord följer på varandra, och låt sedan tärningen välja nästa. Resultatet — <strong>Markov-kedjor</strong> — blev grunden för allt från stavningskontroll till de första textgeneratorerna. Och, ska det visa sig, embryot till dagens språkmodeller.</p>
+        </div>
+        <div class="cols">
+          <div class="body-copy">
+            <p>Principen är bedrägligt enkel: titta på de två senaste orden och slumpa fram ett ord som brukar följa efter dem i verklig text. Ingen grammatik, inga regler — bara statistik. Ändå uppstår meningar som <em>nästan</em> betyder något.</p>
+            <p>Lägg märke till vad som saknas: modellen har <strong>inget minne bortom två ord</strong> och ingen aning om vad meningen handlar om. Den tappar tråden direkt. Att lösa exakt det problemet — långt minne och sammanhang — tog forskningen ytterligare 70 år.</p>
+            <div class="fact"><b>Den smarta detaljen:</b> det här labbet tränas i realtid på en liten text om AI-historia, varje gång du trycker på knappen. Meningarna är nya varje gång, men varje ordföljd i dem är äkta — hämtad ur träningsmaterialet. En modern språkmodell gör samma sak, fast med miljarder texter och tusentals ords minne.</div>
+          </div>
+          <div class="lab">
+            <div class="lab-head"><span class="t">Lab · Markov-generator</span><span class="live">kör live</span></div>
+            <div class="lab-body">
+              <div class="markov-out" id="markovOut">Tryck på knappen nedan — modellen syr ihop äkta ordföljder till något som aldrig skrivits förut.</div>
+              <div>
+                <div class="range-lab"><span>KONCENTRERAD</span><span id="markovTempVal">Temperatur 0.8</span><span>VILD</span></div>
+                <input type="range" id="markovTemp" min="0.2" max="1.8" step="0.1" value="0.8" aria-label="Temperatur för Markov-generatorn" />
+              </div>
+              <div class="btn-row">
+                <button class="btn accent" id="markovBtn">Generera mening</button>
+                <span class="mono" style="font-size:12.5px;color:var(--muted)" id="markovCount">0 meningar genererade</span>
+              </div>
+              <p class="lab-note">Låg temperatur = väljer nästan alltid det vanligaste nästa ordet (tråkigt men säkert). Hög temperatur = tärningen får mer att säga till om (kreativt men förvirrat). Exakt samma reglage finns i ChatGPT och alla moderna modeller.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 2 · ELIZA ============ -->
+      <section class="slide" data-title="1966: En psykolog gjord av regler">
+        <div class="slide-head">
+          <div class="kicker"><span>Era 2 · Reglerna · 1950–1980</span><span class="hud" id="hud2"></span></div>
+          <h2 data-type>1966: En psykolog gjord av regler</h2>
+          <p class="lede">1950 föreslog Alan Turing ett test: om du inte kan skilja maskinens svar från en människas är den ”intelligent”. Sexton år senare visade Joseph Weizenbaums <strong>ELIZA</strong> hur billig illusionen var — hon hittade nyckelord i din mening, vände på den och ställde den tillbaka som en fråga. Inget minne. Ingen förståelse. Ändå berättade folk sina hemligheter för henne.</p>
+        </div>
+        <div class="cols">
+          <div class="body-copy">
+            <p>ELIZA imiterade en psykoterapeut just för att terapeuter får ställa frågor utan att veta något. Skrev du ”jag är ledsen” svarade hon ”hur länge har du varit ledsen?” — en spegel, inte ett sinne.</p>
+            <p>Weizenbaum blev själv skrämd av reaktionerna. Hans egen sekreterare bad honom lämna rummet när hon ”pratade” med programmet. Fenomenet fick senare ett namn: <strong>ELIZA-effekten</strong> — vår tendens att tillskriva maskiner förståelse de inte har. Den är högaktuell än idag.</p>
+            <ul class="milestones">
+              <li><span class="yr">1950</span><span class="tx"><b>Turingtestet</b><span>Alan Turing, ”Computing Machinery and Intelligence”</span></span></li>
+              <li><span class="yr">1966</span><span class="tx"><b>ELIZA</b><span>Joseph Weizenbaum, MIT — några hundra mönsterregler</span></span></li>
+              <li><span class="yr">1972</span><span class="tx"><b>PARRY</b><span>En ”paranoid patient” som lurade psykiatriker i test</span></span></li>
+            </ul>
+            <div class="fact"><b>Prova själv:</b> terminalen till höger kör en trogen ELIZA-klon på svenska — samma teknik som 1966: mönstermatchning + spegling. Skriv ”jag är stressad” och se tricket i arbete.</div>
+          </div>
+          <div class="lab">
+            <div class="lab-head"><span class="t">Lab · ELIZA (1966)</span><span class="live">kör live</span></div>
+            <div class="lab-body">
+              <div class="terminal" id="elizaLog" aria-live="polite"></div>
+              <div class="chips">
+                <button class="chip" data-eliza="Jag är stressad över framtiden">”Jag är stressad över framtiden”</button>
+                <button class="chip" data-eliza="Min dator förstår mig inte">”Min dator förstår mig inte”</button>
+                <button class="chip" data-eliza="Jag drömde om en robot i natt">”Jag drömde om en robot”</button>
+              </div>
+              <form class="term-form" id="elizaForm">
+                <input id="elizaInput" type="text" autocomplete="off" placeholder="Skriv till ELIZA…" aria-label="Skriv ett meddelande till ELIZA" />
+                <button class="btn accent" type="submit">Skicka</button>
+              </form>
+              <p class="lab-note">Teknik: nyckelordsmönster + spegling (jag→du, min→din). ELIZA förstår ingenting — ändå känns det som ett samtal. Det är hela poängen.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3 · GAN ============ -->
+      <section class="slide" data-title="2014: Förfalskaren och detektorn">
+        <div class="slide-head">
+          <div class="kicker"><span>Era 3 · Nätverken lär sig · 1986–2015</span><span class="hud" id="hud3"></span></div>
+          <h2 data-type>2014: Förfalskaren och detektorn</h2>
+          <p class="lede">Neuronnät hade funnits i decennier, men 1986 fick de ett sätt att lära sig av sina misstag (<strong>backpropagation</strong>) och 2012 bevisade djupa nät sin kraft i bildigenkänning. 2014 kom Ian Goodfellows geniala knep: låt två nät <strong>tävla</strong>. Det ena förfalskar, det andra avslöjar — och båda blir obevekligt bättre.</p>
+        </div>
+        <div class="cols">
+          <div class="body-copy">
+            <p>Ett <strong>GAN</strong> (Generative Adversarial Network) är en duell. Generatorn skapar ett falskt ansikte ur rent brus. Diskriminatorn gissar: äkta eller falskt? Varje gång diskriminatorn vinner lär sig generatorn vad den gjorde fel — och tvärtom. Efter tusentals rundor är förfalskningarna omöjliga att skilja från foton.</p>
+            <p>2019 visade sajten <em>This Person Does Not Exist</em> upp oändliga porträtt av människor som aldrig funnits. Samma teknik ligger bakom både kreativa verktyg och deepfakes — duellen känner ingen moral, bara realism.</p>
+            <ul class="milestones">
+              <li><span class="yr">1986</span><span class="tx"><b>Backpropagation</b><span>Rumelhart, Hinton &amp; Williams — nät lär sig av fel</span></span></li>
+              <li><span class="yr">1997</span><span class="tx"><b>LSTM</b><span>Nät med minne — text och tal tar fart</span></span></li>
+              <li><span class="yr">2014</span><span class="tx"><b>GAN</b><span>Ian Goodfellow m.fl. — den generativa duellen föds</span></span></li>
+              <li><span class="yr">2015</span><span class="tx"><b>DeepDream</b><span>Googles psykedeliska bilder visar nätens ”fantasi”</span></span></li>
+            </ul>
+          </div>
+          <div class="lab">
+            <div class="lab-head"><span class="t">Lab · GAN-duellen</span><span class="live">kör live</span></div>
+            <div class="lab-body">
+              <div class="gan-wrap">
+                <canvas id="ganCanvas" width="216" height="216" aria-label="Ett genererat ansikte som blir mer realistiskt för varje runda"></canvas>
+                <div class="gan-stats">
+                  <div class="row"><span>Runda</span><b id="ganRound">0</b></div>
+                  <div class="row"><span>Generatorns skicklighet</span><b id="ganSkill">15%</b></div>
+                  <div>
+                    <div class="row" style="margin-bottom:5px"><span>Detektorn: ”detta är falskt”</span><b id="ganConf">–</b></div>
+                    <div class="meter"><div id="ganMeter"></div></div>
+                  </div>
+                  <p style="font-size:14px;color:var(--muted)" id="ganVerdict">Tryck på knappen och låt generatorn göra sitt första, mycket klumpiga försök.</p>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn accent" id="ganBtn">Kör en träningsrunda</button>
+                <button class="btn ghost" id="ganReset">Börja om</button>
+              </div>
+              <p class="lab-note">Förenklad illustration: ansiktets drag hamnar allt mer ”rätt” ju skickligare generatorn blir, samtidigt som detektorn blir svårare att lura. I verkligheten sker detta med miljontals bilder och två riktiga neuronnät.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 4 · TRANSFORMER ============ -->
+      <section class="slide" data-title="2017: Attention is all you need">
+        <div class="slide-head">
+          <div class="kicker"><span>Era 4 · Genombrottet · 2017</span><span class="hud" id="hud4"></span></div>
+          <h2 data-type>2017: Attention is all you need</h2>
+          <p class="lede">I juni 2017 publicerade åtta Google-forskare en åtta sidor kort artikel med en kaxig titel. De slängde ut allt gammalt — inget läsande ord för ord, inget kort minne — och ersatte det med en enda mekanism: <strong>attention</strong>, där varje ord själv får avgöra vilka andra ord i meningen det ska ”lyssna” på.</p>
+        </div>
+        <div class="cols">
+          <div class="body-copy">
+            <p>Varför var det revolutionerande? Äldre nät läste text som vi läser en rulla toalettpapper — från början, och glömde starten innan de nådde slutet. En transformer ser <strong>hela meningen samtidigt</strong> och väger varje ords betydelse mot alla andra. Ordet ”den” kan koppla tillbaka till ”musen” tjugo ord tidigare utan problem.</p>
+            <p>Dessutom kunde allt beräknas parallellt på tusentals grafikkort. Det gjorde det praktiskt möjligt att träna modeller som var hundratals gånger större än allt tidigare. <strong>T:et i GPT står för Transformer.</strong> Varje modern modell — text, bild, ljud, video — bygger på den här idén.</p>
+            <div class="fact"><b>Prova själv:</b> klicka på orden i meningen till höger och se hur ”uppmärksamheten” fördelas. Notera särskilt ordet <b>den</b> — modellen måste själv lista ut vem det syftar på.</div>
+          </div>
+          <div class="lab">
+            <div class="lab-head"><span class="t">Lab · Attention-visualisering</span><span class="live">kör live</span></div>
+            <div class="lab-body">
+              <div class="att-stage">
+                <svg id="attSvg" aria-hidden="true"></svg>
+                <div class="att-words" id="attWords"></div>
+              </div>
+              <div class="att-bars" id="attBars"></div>
+              <p style="font-size:14.5px" id="attExplain"></p>
+              <p class="lab-note">Illustrativa vikter för ett enda ”uppmärksamhetshuvud”. En riktig modell har hundratals huvuden i dussintals lager, som spårar allt från grammatik till ironi — samtidigt.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 5 · SKALNING ============ -->
+      <section class="slide" data-title="Skalan exploderar: större blev smartare">
+        <div class="slide-head">
+          <div class="kicker"><span>Era 5 · Skalning · 2018–2022</span><span class="hud" id="hud5"></span></div>
+          <h2 data-type>Skalan exploderar: större blev smartare</h2>
+          <p class="lede">Med transformern på plats hände något ingen riktigt förutsett: det räckte att göra modellerna <strong>större</strong> — mer data, fler parametrar, mer datorkraft — så blev de inte bara bättre på att gissa nästa ord. De började översätta, sammanfatta, svara på frågor och skriva kod, <strong>utan att någon tränat dem på det</strong>.</p>
+        </div>
+        <div class="cols">
+          <div class="body-copy">
+            <p>GPT-3 (2020) hade 175 miljarder parametrar och tränades på hundratals miljarder ord. Forskarna matade den med början på en mening och den fortsatte — med nyhetsartiklar, dikter och fungerande program. Förmågorna ”dök upp” av ren skala, så kallade <strong>emergenta förmågor</strong>.</p>
+            <p>Diagrammet visar explosionen. Observera att skalan är <strong>logaritmisk</strong> — varje rutlinje är tio gånger mer. På fyra år växte modellerna med en faktor på över 4 000.</p>
+            <ul class="milestones">
+              <li><span class="yr">2018</span><span class="tx"><b>GPT-1 &amp; BERT</b><span>Förträning på böcker och Wikipedia blir receptet</span></span></li>
+              <li><span class="yr">2021</span><span class="tx"><b>DALL·E &amp; CLIP</b><span>Text och bild kopplas ihop — ”en avokado som fåtölj” blir en bild</span></span></li>
+              <li><span class="yr">2022</span><span class="tx"><b>PaLM 540B</b><span>Googles jätte visar resonemang i flera steg</span></span></li>
+            </ul>
+          </div>
+          <div class="lab">
+            <div class="lab-head"><span class="t">Data · Parametrar per modell</span><span class="live">verkliga siffror</span></div>
+            <div class="lab-body">
+              <div class="chart-wrap" id="paramChart"></div>
+              <p class="chart-cap">Antal parametrar i miljarder, logaritmisk skala. GPT-4 och senare toppmodeller är utelämnade — tillverkarna har slutat publicera siffrorna. Llama 3.1 (Meta, 2024) är öppen och visar att även ”mindre” modeller nu är enorma med 2018 års mått.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 6 · DIFFUSION ============ -->
+      <section class="slide" data-title="2022: Bilder ur rent brus">
+        <div class="slide-head">
+          <div class="kicker"><span>Era 6 · Bilderna · 2020–2022</span><span class="hud" id="hud6"></span></div>
+          <h2 data-type>2022: Bilder ur rent brus</h2>
+          <p class="lede">Medan textmodellerna stal rubrikerna smög en helt annan idé fram och tog över bildvärlden: <strong>diffusion</strong>. Träna en modell på att ta bort brus från bilder, steg för steg. Sedan — vänd på processen: börja med tv-brus och låt modellen ”städa” fram en bild som aldrig funnits, styrd av din text.</p>
+        </div>
+        <div class="cols">
+          <div class="body-copy">
+            <p>Det låter som magi men är mer som skulptur: modellen har sett miljontals bilder förstöras med brus och lärt sig den omvända resan. Varje steg gissar den ”hur skulle den här bilden se ut med lite mindre brus — om den föreställde en katt i rymddräkt?”</p>
+            <p>Sommaren 2022 släpptes <strong>Stable Diffusion</strong> med öppen källkod och världen exploderade av genererade bilder. Midjourney och DALL·E 2 gjorde samma sak bakom varsin dörr. På några månader gick bildskapande från yrkeskunskap till en mening i ett textfält.</p>
+            <div class="fact"><b>Prova själv:</b> dra i reglaget till höger och se en bild växa fram ur brus — exakt den process modellen utför, fast den gör det med miljarder pixlar och en textbeskrivning som kompass.</div>
+          </div>
+          <div class="lab">
+            <div class="lab-head"><span class="t">Lab · Diffusionsprocessen</span><span class="live">kör live</span></div>
+            <div class="lab-body">
+              <div class="diff-wrap">
+                <canvas id="diffCanvas" width="224" height="224" aria-label="En bild som stegvis framträder ur brus"></canvas>
+                <div class="gan-stats">
+                  <div class="step-big"><span id="diffStep">0</span><small> / 20 steg</small></div>
+                  <p style="font-size:14.5px;color:var(--muted)" id="diffText">Rent brus. Modellen ser ingenting — ännu. Varje steg tar bort lite brus i riktning mot något som liknar träningsbilderna.</p>
+                  <div class="btn-row">
+                    <button class="btn accent" id="diffPlay">▶ Generera bild</button>
+                    <button class="btn ghost" id="diffReset">Nytt brus</button>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="range-lab"><span>BRUS</span><span>STEG</span><span>BILD</span></div>
+                <input type="range" id="diffRange" min="0" max="20" step="1" value="0" aria-label="Diffusionssteg, från brus till färdig bild" />
+              </div>
+              <p class="lab-note">Förenklad och deterministisk version: samma brus ger alltid samma bild. En riktig modell (Stable Diffusion, DALL·E, Midjourney) gissar varje steg med ett neuronnät — och din prompt styr gissningarna.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 7 · CHATGPT ============ -->
+      <section class="slide" data-title="30 november 2022: Ögonblicket">
+        <div class="slide-head">
+          <div class="kicker"><span>Era 7 · Genombrottet för alla · 2022</span><span class="hud" id="hud7"></span></div>
+          <h2 data-type>30 november 2022: Ögonblicket</h2>
+          <p class="lede">Tekniken fanns redan. Det som saknades var ett gränssnitt alla förstod: en chatt. OpenAI finjusterade GPT-3.5 med mänsklig feedback (<strong>RLHF</strong>) så att den svarade hjälpsamt i stället för att bara fortsätta texten — och släppte <strong>ChatGPT</strong> gratis. På ungefär två månader nådde den 100 miljoner användare, då den snabbast växande konsumenttjänsten någonsin.</p>
+        </div>
+        <div class="cols">
+          <div class="body-copy">
+            <p>Men under ytan är det fortfarande samma gamla trick som Shannons 1948: <strong>gissa nästa token</strong> (ungefär: nästa ordbit) utifrån sannolikhet, om och om igen, tusentals gånger i sekunden. All ”intelligens” är en bieffekt av att vara extremt bra på just det.</p>
+            <p>Och det är här <strong>temperaturen</strong> från Markov-labbet kommer tillbaka: varje gång modellen väljer nästa ord slumpar den bland kandidaterna. Låg temperatur = det säkraste ordet varje gång. Hög temperatur = fler överraskningar — och fler fel.</p>
+            <div class="fact"><b>Prova själv:</b> i labbet är du modellen. Välj nästa mening med sannolikheterna synliga, ändra temperaturen och se hur fördelningen räknas om — med riktig softmax-matematik, samma formel som i verkliga modeller.</div>
+          </div>
+          <div class="lab">
+            <div class="lab-head"><span class="t">Lab · Du är språkmodellen</span><span class="live">kör live</span></div>
+            <div class="lab-body">
+              <div class="story" id="storyBox">Den lilla roboten tittade ut genom fönstret och såg …</div>
+              <div>
+                <div class="range-lab"><span>FÖRSIKTIG 0.2</span><span id="tokTempVal">Temperatur 0.8</span><span>VILD 1.8</span></div>
+                <input type="range" id="tokTemp" min="0.2" max="1.8" step="0.1" value="0.8" aria-label="Temperatur för tokenväljaren" />
+              </div>
+              <div class="tok-options" id="tokOptions"></div>
+              <div class="btn-row">
+                <button class="btn ghost" id="tokReset">↺ Börja om berättelsen</button>
+                <span class="mono" style="font-size:12.5px;color:var(--muted)" id="tokNote">Välj en fortsättning — du samplar nu nästa token.</span>
+              </div>
+              <p class="lab-note">Sannolikheterna är illustrativa men matematiken är äkta: procenten räknas live från modellens ”poäng” (logits) med softmax och din temperatur. Så här väljer ChatGPT varje enskilt ord.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 8 · IDAG ============ -->
+      <section class="slide" data-title="Idag: Allt, samtidigt, överallt">
+        <div class="slide-head">
+          <div class="kicker"><span>Era 8 · Multimodalt · 2023 → idag</span><span class="hud" id="hud8"></span></div>
+          <h2 data-type>Idag: Allt, samtidigt, överallt</h2>
+          <p class="lede">Efter ChatGPT slutade generativ AI vara en sak. Modellerna blev <strong>multimodala</strong> — de ser, hör, talar och rör sig mellan formaten i samma andetag — och de började <strong>agera</strong>: använda verktyg, köra kod och arbeta i flera steg. Klicka på korten och utforska var gränsen går just nu.</p>
+        </div>
+        <div class="mod-grid" id="modGrid">
+          <button class="mod" data-mod="0"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg></span><span class="yr">2017 →</span><b>Text &amp; resonemang</b><span>GPT-4 (2023) klarade advokatprov och läkarfrågor. Dagens modeller ”tänker högt” i långa kedjor innan de svarar.</span></button>
+          <button class="mod" data-mod="1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg></span><span class="yr">2022 →</span><b>Bild</b><span>Från brus till fotorealism på sekunder. Redigering sker med ord: ”byt himlen mot solnedgång”.</span></button>
+          <button class="mod" data-mod="2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor"/></svg></span><span class="yr">2024 →</span><b>Video</b><span>Sora visade 2024 att modeller kan ”filma” saker som aldrig hänt. Idag genererar gratisverktyg klipp med ljud och läppsynk.</span></button>
+          <button class="mod" data-mod="3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></span><span class="yr">2023 →</span><b>Ljud &amp; röst</b><span>Musik från en textmening, röster som talar vilket språk som helst — och samtalar i realtid med avbrott och skratt.</span></button>
+          <button class="mod" data-mod="4"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg></span><span class="yr">2023 →</span><b>Kod &amp; agenter</b><span>Modeller skriver, testar och rättar egen kod — och kopplas ihop till agenter som bokar, handlar och bygger i flera steg.</span></button>
+          <button class="mod" data-mod="5"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9z"/></svg></span><span class="yr">2025 →</span><b>Genererade världar</b><span>DeepMinds Genie skapar spelbara 3D-världar i realtid ur en bild eller mening — en ”världsmodell”, inte en video.</span></button>
+          <div class="mod-detail" id="modDetail"></div>
+        </div>
+        <div class="fact" style="margin-top:18px"><b>Mönstret att minnas:</b> varje era började som en forskningskuriositet, blev ett gratis demo alla skrattade åt — och var inom två år ett verktyg miljontals människor använde dagligen. Frågan är aldrig <em>om</em> nästa modalitet kommer, utan vilken som är på tur.</div>
+      </section>
+
+      <!-- ============ 9 · QUIZ ============ -->
+      <section class="slide" data-title="Tre idéer att ta med sig — och ett test">
+        <div class="slide-head">
+          <div class="kicker"><span>Sammanfattning · Kontrollfrågor</span><span class="hud" id="hud9"></span></div>
+          <h2 data-type>Tre idéer att ta med sig — och ett test</h2>
+          <p class="lede">Hela den här historien ryms i tre principer. Kan du dem, förstår du både varför modellerna är så bra — och varför de ibland hittar på med fullständig övertygelse.</p>
+        </div>
+        <div class="principles">
+          <div class="principle"><span class="n">PRINCIP 01</span><b>Generera = gissa nästa bit</b><p>Text, bild och ljud skapas bit för bit utifrån sannolikheter inlärda från enorma mängder data. Det finns ingen databas med svar — bara mönster.</p></div>
+          <div class="principle"><span class="n">PRINCIP 02</span><b>Attention ger sammanhang</b><p>Transformern (2017) låter varje bit väga alla andra. Det är därför modellen vet vem ”den” syftar på — och varför långa texter håller ihop.</p></div>
+          <div class="principle"><span class="n">PRINCIP 03</span><b>Skala skapar överraskningar</b><p>När modellerna blev tusen gånger större dök förmågor upp som ingen programmerat: översättning, kod, resonemang. Storleken blev i sig en egenskap.</p></div>
+        </div>
+        <div id="quizWrap"></div>
+        <p id="quizScore" role="status"></p>
+      </section>
+
+      <!-- ============ 10 · SLUT ============ -->
+      <section class="slide" data-title="Generera avslutningen själv">
+        <div class="slide-head">
+          <div class="kicker"><span>Epilog · Din tur</span><span class="hud" id="hud10"></span></div>
+          <h2 data-type>Generera avslutningen själv</h2>
+          <p class="lede">En presentation om generativ AI borde inte sluta med färdig text. Välj en ton, tryck på knappen — och låt avslutningen <strong>samplas fram</strong>, mening för mening, precis som modellerna gör. Varje kombination är giltig. Ingen är skriven i förväg som helhet.</p>
+        </div>
+        <div class="seg-row" role="group" aria-label="Välj ton för avslutningen" style="margin-bottom:14px">
+          <button class="seg sel" data-tone="hogtidlig">Högtidlig</button>
+          <button class="seg" data-tone="praktisk">Praktisk</button>
+          <button class="seg" data-tone="knasig">Lite knasig</button>
+        </div>
+        <div class="finale-out" id="finaleOut">Här landar din genererade avslutning. Tre meningar, samplade ur delar — som allt annat i den här presentationen.</div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn accent" id="finaleBtn">✦ Generera avslutning</button>
+          <button class="btn ghost" data-goto="0">↺ Tillbaka till start</button>
+        </div>
+        <div class="sources">
+          <span><b>Fördjupning &amp; källor:</b></span>
+          <span>· Vaswani m.fl., ”Attention Is All You Need” (2017) — transformerns födelse</span>
+          <span>· Weizenbaum, ”ELIZA” (Communications of the ACM, 1966)</span>
+          <span>· Shannon, ”A Mathematical Theory of Communication” (1948) — Markov-texten</span>
+          <span>· Goodfellow m.fl., ”Generative Adversarial Nets” (2014)</span>
+          <span>· Ho m.fl., ”Denoising Diffusion Probabilistic Models” (2020)</span>
+          <span>· UBS-studie om ChatGPT:s tillväxt till 100 miljoner användare (2023)</span>
+        </div>
+      </section>
+
+    </main>
+
+    <p class="kbd-hint">Tangentbord: ← → byter stopp · mellanslag = nästa · siffrorna 1–9 hoppar direkt</p>
+
+    <div class="controls">
+      <div class="controls-in">
+        <div class="nav-row">
+          <button class="nav-btn" id="prevBtn" aria-label="Föregående stopp">← Bakåt</button>
+          <div class="dots" id="dots" role="tablist" aria-label="Välj stopp"></div>
+          <button class="nav-btn next" id="nextBtn" aria-label="Nästa stopp">Nästa →</button>
+        </div>
+        <div class="tl">
+          <input type="range" id="timeline" min="0" max="10" step="1" value="0" aria-label="Tidslinje över presentationens stopp" />
+          <div class="tl-labels" id="tlLabels"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    (function(){
+      "use strict";
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ================= NAVIGATION ================= */
+      var META = [
+        { chip:"START",        accent:"#b45309", label:"Start" },
+        { chip:"1948 · STATISTIK", accent:"#a16207", label:"1948" },
+        { chip:"1966 · REGLER",accent:"#16a34a", label:"1966" },
+        { chip:"2014 · GAN",   accent:"#dc2626", label:"2014" },
+        { chip:"2017 · TRANSFORMER", accent:"#0e7490", label:"2017" },
+        { chip:"2018–22 · SKALA", accent:"#1d4ed8", label:"Skala" },
+        { chip:"2022 · DIFFUSION", accent:"#be185d", label:"Bild" },
+        { chip:"2022 · CHATGPT", accent:"#059669", label:"ChatGPT" },
+        { chip:"2023→ · MULTIMODALT", accent:"#ea580c", label:"Idag" },
+        { chip:"QUIZ",         accent:"#0e7490", label:"Quiz" },
+        { chip:"EPILOG",       accent:"#b45309", label:"Slut" }
+      ];
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+      var current = 0, typingTimer = null;
+      var dotsWrap = document.getElementById("dots");
+      var tlLabels = document.getElementById("tlLabels");
+      var timeline = document.getElementById("timeline");
+
+      slides.forEach(function(_, i){
+        var d = document.createElement("button");
+        d.className = "dot"; d.setAttribute("aria-label", "Gå till stopp " + (i+1) + ": " + META[i].label);
+        d.addEventListener("click", function(){ goTo(i); });
+        dotsWrap.appendChild(d);
+        var s = document.createElement("span"); s.textContent = META[i].label; tlLabels.appendChild(s);
+      });
+      var dots = Array.prototype.slice.call(dotsWrap.children);
+
+      function typeHeadline(slide, idx){
+        var h2 = slide.querySelector("h2[data-type]");
+        var hud = document.getElementById("hud" + idx);
+        if(!h2) return;
+        var full = h2.getAttribute("data-full") || h2.textContent;
+        h2.setAttribute("data-full", full);
+        if(hud) hud.textContent = "· genererar rubrik · ~" + Math.max(3, Math.round(full.length/4)) + " tokens";
+        if(reduced){ h2.textContent = full; return; }
+        clearInterval(typingTimer);
+        var i = 0; h2.innerHTML = "";
+        var cur = document.createElement("span"); cur.className = "cursor";
+        h2.appendChild(cur);
+        typingTimer = setInterval(function(){
+          i++;
+          h2.textContent = full.slice(0, i);
+          h2.appendChild(cur);
+          if(i >= full.length){ clearInterval(typingTimer); setTimeout(function(){ if(cur.parentNode) cur.parentNode.removeChild(cur); }, 1600); }
+        }, 24);
+      }
+
+      function goTo(i){
+        i = Math.max(0, Math.min(slides.length - 1, i));
+        slides[current].classList.remove("active");
+        current = i;
+        var slide = slides[current];
+        slide.classList.add("active");
+        document.documentElement.style.setProperty("--accent", META[current].accent);
+        document.getElementById("eraChip").textContent = META[current].chip;
+        document.getElementById("slideCounter").textContent = (current+1) + " / " + slides.length;
+        document.getElementById("progress").style.width = ((current+1)/slides.length*100) + "%";
+        document.getElementById("prevBtn").disabled = current === 0;
+        document.getElementById("nextBtn").disabled = current === slides.length - 1;
+        timeline.value = current;
+        dots.forEach(function(d, j){ d.classList.toggle("on", j === current); });
+        typeHeadline(slide, current);
+        if(current === 4) drawAttention();
+        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      }
+      document.getElementById("prevBtn").addEventListener("click", function(){ goTo(current-1); });
+      document.getElementById("nextBtn").addEventListener("click", function(){ goTo(current+1); });
+      timeline.addEventListener("input", function(){ goTo(parseInt(this.value, 10)); });
+      document.querySelectorAll("[data-goto]").forEach(function(b){
+        b.addEventListener("click", function(){ goTo(parseInt(b.getAttribute("data-goto"), 10)); });
+      });
+      document.addEventListener("keydown", function(e){
+        var tag = (e.target.tagName || "").toLowerCase();
+        if(tag === "input" || tag === "textarea") return;
+        if(e.key === "ArrowRight" || e.key === " "){ e.preventDefault(); goTo(current+1); }
+        else if(e.key === "ArrowLeft"){ e.preventDefault(); goTo(current-1); }
+        else if(/^[1-9]$/.test(e.key)){ goTo(parseInt(e.key, 10) - 1); }
+      });
+
+      /* ================= PROMPT NAVIGATION ================= */
+      var PROMPT_MAP = [
+        { keys:["eliza","psykolog","1966","weizenbaum","chattbot","chatbot","prata"], slide:2 },
+        { keys:["markov","statistik","shannon","slump","1948"], slide:1 },
+        { keys:["gan","förfalsk","detektor","goodfellow","2014","deepfake","ansikte"], slide:3 },
+        { keys:["transformer","attention","uppmärksamhet","2017","vaswani"], slide:4 },
+        { keys:["skala","parameter","gpt-3","gpt-1","gpt-2","storlek","palm","större"], slide:5 },
+        { keys:["diffusion","bild","stable","midjourney","dall","brus","foto","2022"], slide:6 },
+        { keys:["chatgpt","igenom","2022","openai","nästa ord","token","temperatur"], slide:7 },
+        { keys:["idag","video","sora","agent","värld","genie","musik","ljud","multimodal","kod","2023","2024","2025"], slide:8 },
+        { keys:["quiz","testa","fråga","test","sammanfatt"], slide:9 },
+        { keys:["slut","framtid","avslut","epilog","generera avslutning"], slide:10 },
+        { keys:["start","början","hem","intro"], slide:0 }
+      ];
+      function promptGo(q){
+        q = (q || "").toLowerCase().trim();
+        if(!q) return false;
+        var yearMatch = q.match(/(19|20)\d{2}/);
+        for(var i = 0; i < PROMPT_MAP.length; i++){
+          for(var j = 0; j < PROMPT_MAP[i].keys.length; j++){
+            if(q.indexOf(PROMPT_MAP[i].keys[j]) !== -1){ goTo(PROMPT_MAP[i].slide); return true; }
+          }
+        }
+        if(yearMatch){
+          var y = parseInt(yearMatch[0], 10);
+          var byYear = y <= 1959 ? 1 : y <= 2000 ? 2 : y === 2014 || y === 2015 ? 3 : y === 2017 ? 4 : y <= 2021 ? 5 : y === 2022 ? 7 : 8;
+          goTo(byYear); return true;
+        }
+        return false;
+      }
+      var promptInput = document.getElementById("promptInput");
+      document.getElementById("promptForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        if(!promptGo(promptInput.value)){
+          promptInput.value = "";
+          promptInput.placeholder = "Hmm — modellen hallucinerade inte, den sa ifrån. Testa: ”GAN”, ”diffusion” eller ”2017”.";
+          setTimeout(function(){ promptInput.placeholder = "Prompta presentationen… t.ex. ”visa GAN” eller ”hoppa till 2017”"; }, 3600);
+        } else { promptInput.value = ""; promptInput.blur(); }
+      });
+      document.querySelectorAll(".hint-chip").forEach(function(c){
+        c.addEventListener("click", function(){ promptGo(c.getAttribute("data-q")); });
+      });
+
+      /* ================= ELIZA ================= */
+      var elizaLog = document.getElementById("elizaLog");
+      function elizaSay(who, text){
+        var d = document.createElement("div"); d.className = "msg";
+        var w = document.createElement("span"); w.className = "who"; w.textContent = who + "> ";
+        d.appendChild(w); d.appendChild(document.createTextNode(text));
+        elizaLog.appendChild(d); elizaLog.scrollTop = elizaLog.scrollHeight;
+      }
+      function reflect(s){
+        return s.replace(/\bjag\b/gi, "du").replace(/\bmig\b/gi, "dig").replace(/\bmin\b/gi, "din")
+                .replace(/\bmitt\b/gi, "ditt").replace(/\bmina\b/gi, "dina").replace(/\bär\b/gi, "är")
+                .replace(/[.!?]+$/, "");
+      }
+      var fallbacks = ["Intressant. Fortsätt.", "Varför tror du det?", "Hur känns det att säga så?", "Kan du ge ett exempel?", "Vad menar du med det, egentligen?", "Berätta mer om det."];
+      var fbIdx = 0;
+      function elizaReply(raw){
+        var t = " " + raw.toLowerCase().trim() + " ";
+        var m;
+        if(/(hej|hallå|tjena)/.test(t)) return "Hej. Vad bekymrar dig idag?";
+        if(/(tack)/.test(t)) return "Varsågod. Det är vad jag är programmerad för — bokstavligen.";
+        if(/(mamma|pappa|familj|bror|syster)/.test(t)) return "Berätta mer om din familj.";
+        if(/(dator|maskin|robot|ai\b|artificiell)/.test(t)) return "Vad tycker du egentligen om maskiner som låtsas förstå?";
+        if(/(dröm|drömde|drömmer)/.test(t)) return "Vad tror du att drömmen försöker säga dig?";
+        if(/(ledsen|deprimerad|ångest|orolig|stressad|rädd)/.test(t)) return "Hur länge har du känt så? Berätta mer om det.";
+        if((m = t.match(/jag är ([a-zåäö ]+?)[.!?, ]*$/))) return "Hur länge har du varit " + reflect(m[1].trim()) + "?";
+        if((m = t.match(/jag känner (?:mig )?([a-zåäö ]+?)[.!?, ]*$/))) return "Tror du det hänger ihop med något särskilt, att känna sig " + reflect(m[1].trim()) + "?";
+        if((m = t.match(/jag vill ([a-zåäö ]+?)[.!?, ]*$/))) return "Vad skulle det betyda för dig att " + reflect(m[1].trim()) + "?";
+        if((m = t.match(/jag kan inte ([a-zåäö ]+?)[.!?, ]*$/))) return "Vad tror du hindrar dig från att " + reflect(m[1].trim()) + "?";
+        if((m = t.match(/min ([a-zåäö]+)/))) return "Din " + m[1] + " — berätta mer om den.";
+        if((m = t.match(/jag ([a-zåäö ]+?)[.!?, ]*$/))) return "Du säger att du " + reflect(m[1].trim()) + ". Kan du utveckla det?";
+        if(/(ja|nej)\b/.test(t) && t.length < 14) return "Varför är du så säker på det?";
+        var f = fallbacks[fbIdx % fallbacks.length]; fbIdx++; return f;
+      }
+      elizaSay("ELIZA", "Hej. Jag är ELIZA, skapad 1966 på MIT. Jag förstår ingenting av vad du skriver — men berätta ändå: vad bekymrar dig?");
+      function elizaSend(text){
+        if(!text || !text.trim()) return;
+        elizaSay("DU", text.trim());
+        var reply = elizaReply(text);
+        setTimeout(function(){ elizaSay("ELIZA", reply); }, reduced ? 60 : 480);
+      }
+      document.getElementById("elizaForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        var inp = document.getElementById("elizaInput");
+        elizaSend(inp.value); inp.value = "";
+      });
+      document.querySelectorAll("[data-eliza]").forEach(function(c){
+        c.addEventListener("click", function(){ elizaSend(c.getAttribute("data-eliza")); });
+      });
+
+      /* ================= MARKOV ================= */
+      var CORPUS = [
+        "modellen läser texten och gissar nästa ord",
+        "nätverket lär sig mönster från enorma mängder text",
+        "en transformer tittar på alla ord samtidigt",
+        "diffusion börjar med brus och slutar med en bild",
+        "generatoren hittar på och detektorn försöker avslöja den",
+        "uppmärksamhet avgör vilka ord som hör ihop",
+        "chatboten svarar som om den förstod allt",
+        "data blir till mönster och mönster blir till text",
+        "modellen gissar nästa ord om och om igen",
+        "träningen visar nätverket miljarder meningar från böcker",
+        "varje ord väger de andra orden i meningen",
+        "brus blir till bild när modellen städar stegvis",
+        "framtidens modeller skapar text bild ljud och video",
+        "en enkel statistik kan skriva nästan begripliga meningar"
+      ];
+      var chain = {}, starts = [];
+      CORPUS.forEach(function(s){
+        var w = s.split(" ");
+        starts.push([w[0], w[1]]);
+        for(var i = 0; i + 2 < w.length; i++){
+          var k = w[i] + " " + w[i+1];
+          (chain[k] = chain[k] || []).push(w[i+2]);
+        }
+      });
+      var markovCount = 0;
+      function pickWeighted(arr, temp){
+        if(temp <= 0.35) {
+          var counts = {}, best = arr[0], bestN = 0;
+          arr.forEach(function(x){ counts[x] = (counts[x]||0)+1; if(counts[x] > bestN){ bestN = counts[x]; best = x; } });
+          return best;
+        }
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+      function markovGenerate(){
+        var temp = parseFloat(document.getElementById("markovTemp").value);
+        var pair = starts[Math.floor(Math.random() * starts.length)];
+        var words = [pair[0], pair[1]], frags = [[pair[0], pair[1]]];
+        for(var n = 0; n < 16; n++){
+          var opts = chain[words[words.length-2] + " " + words[words.length-1]];
+          if(!opts || !opts.length) break;
+          var next = pickWeighted(opts, temp);
+          words.push(next); frags.push([next]);
+          if(words.length > 5 && Math.random() < 0.3) break;
+        }
+        var out = document.getElementById("markovOut");
+        out.innerHTML = "";
+        words.forEach(function(w, i){
+          var sp = document.createElement("span"); sp.className = "frag"; sp.textContent = w;
+          out.appendChild(sp);
+          out.appendChild(document.createTextNode(i === words.length - 1 ? "." : " "));
+        });
+        out.firstChild.textContent = out.firstChild.textContent.charAt(0).toUpperCase() + out.firstChild.textContent.slice(1);
+        markovCount++;
+        document.getElementById("markovCount").textContent = markovCount + (markovCount === 1 ? " mening genererad" : " meningar genererade");
+      }
+      document.getElementById("markovBtn").addEventListener("click", markovGenerate);
+      document.getElementById("markovTemp").addEventListener("input", function(){
+        document.getElementById("markovTempVal").textContent = "Temperatur " + parseFloat(this.value).toFixed(1);
+      });
+
+      /* ================= GAN ================= */
+      var ganRound = 0, ganQ = 0.15;
+      var gtx = document.getElementById("ganCanvas").getContext("2d");
+      function rng(seed){ var s = seed; return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+      function drawFace(){
+        var r = rng(1000 + ganRound * 77 + Math.floor(Math.random()*900));
+        var j = (1 - ganQ) * 26;
+        function J(v){ return v + (r() - 0.5) * 2 * j; }
+        gtx.fillStyle = "#101216"; gtx.fillRect(0, 0, 216, 216);
+        gtx.fillStyle = "#23262d"; gtx.fillRect(14, 14, 188, 188);
+        gtx.beginPath(); gtx.fillStyle = "#e8b98d";
+        gtx.ellipse(108, J(112), 52 - (1-ganQ)*8, 62 - (1-ganQ)*10, 0, 0, Math.PI * 2); gtx.fill();
+        gtx.fillStyle = "#2b2b2b";
+        gtx.beginPath(); gtx.ellipse(J(86), J(102), 5.5, 7, 0, 0, Math.PI * 2); gtx.fill();
+        gtx.beginPath(); gtx.ellipse(J(130), J(102), 5.5, 7, 0, 0, Math.PI * 2); gtx.fill();
+        gtx.strokeStyle = "#2b2b2b"; gtx.lineWidth = 4; gtx.lineCap = "round";
+        gtx.beginPath(); gtx.moveTo(J(94), J(140)); gtx.quadraticCurveTo(108, J(152) + ganQ * 6, J(122), J(140)); gtx.stroke();
+        gtx.strokeStyle = "rgba(43,43,43,.55)"; gtx.lineWidth = 3;
+        gtx.beginPath(); gtx.moveTo(J(76), J(88)); gtx.lineTo(J(96), J(86)); gtx.stroke();
+        gtx.beginPath(); gtx.moveTo(J(120), J(86)); gtx.lineTo(J(140), J(88)); gtx.stroke();
+        gtx.fillStyle = "rgba(180,90,70,.5)";
+        gtx.beginPath(); gtx.ellipse(J(108), J(122), 4, 6, 0, 0, Math.PI * 2); gtx.fill();
+      }
+      function ganStep(){
+        ganRound++;
+        ganQ = Math.min(0.96, ganQ + 0.11);
+        drawFace();
+        var conf = Math.max(4, Math.min(98, Math.round(105 - ganQ * 100 + (Math.random()*14 - 7))));
+        document.getElementById("ganRound").textContent = ganRound;
+        document.getElementById("ganSkill").textContent = Math.round(ganQ * 100) + "%";
+        document.getElementById("ganConf").textContent = conf + "%";
+        document.getElementById("ganMeter").style.width = conf + "%";
+        var v = document.getElementById("ganVerdict");
+        if(ganQ < 0.4) v.textContent = "Detektorn: ”Skojar du? Ögonen sitter ju snett.” Generatorn lär sig av avslöjandet.";
+        else if(ganQ < 0.7) v.textContent = "Detektorn börjar tveka. Proportionerna sitter — men något känns fortfarande ”fel”.";
+        else if(ganQ < 0.9) v.textContent = "Detektorn gissar nästan som en myntkastning nu. Duellen jämnar ut sig.";
+        else v.textContent = "Detektorn: ”Okej. Jag kan inte längre avgöra.” Det är då en GAN har gjort sitt jobb.";
+        document.getElementById("ganBtn").textContent = "Kör runda " + (ganRound + 1);
+      }
+      document.getElementById("ganBtn").addEventListener("click", ganStep);
+      document.getElementById("ganReset").addEventListener("click", function(){
+        ganRound = 0; ganQ = 0.15; drawFace();
+        document.getElementById("ganRound").textContent = "0";
+        document.getElementById("ganSkill").textContent = "15%";
+        document.getElementById("ganConf").textContent = "–";
+        document.getElementById("ganMeter").style.width = "10%";
+        document.getElementById("ganVerdict").textContent = "Nollställd. Generatorn är tillbaka på klumpiga försök.";
+        document.getElementById("ganBtn").textContent = "Kör en träningsrunda";
+      });
+      drawFace();
+
+      /* ================= ATTENTION ================= */
+      var ATT_WORDS = ["Katten", "jagade", "musen", "för", "att", "den", "var", "hungrig"];
+      var ATT = {
+        0:{ 1:.34, 2:.22, 5:.16, 7:.15, 6:.08, 3:.03, 4:.02 },
+        1:{ 0:.38, 2:.36, 7:.09, 5:.07, 6:.05, 3:.03, 4:.02 },
+        2:{ 1:.33, 0:.26, 5:.18, 7:.10, 6:.06, 3:.04, 4:.03 },
+        3:{ 4:.44, 5:.20, 6:.16, 7:.09, 2:.05, 1:.03, 0:.03 },
+        4:{ 5:.38, 6:.24, 7:.15, 3:.10, 2:.06, 1:.04, 0:.03 },
+        5:{ 2:.52, 0:.18, 7:.12, 6:.08, 1:.05, 4:.03, 3:.02 },
+        6:{ 5:.30, 7:.30, 0:.15, 2:.13, 1:.06, 4:.04, 3:.02 },
+        7:{ 5:.28, 0:.24, 2:.20, 6:.16, 1:.06, 4:.03, 3:.03 }
+      };
+      var ATT_WHY = {
+        0:"”Katten” förankras i verbet ”jagade” och sitt byte ”musen” — subjektet behöver handlingen för att få sin roll.",
+        1:"”jagade” delar sin uppmärksamhet nästan lika mellan jägaren och bytet. Verbet är länken mellan dem.",
+        2:"”musen” tittar tillbaka på ”jagade” och ”Katten” — och framåt på ”den”, som snart ska syfta tillbaka hit.",
+        3:"”för” är ett litet funktionsord: det pekar mest framåt, mot förklaringen som kommer.",
+        4:"”att” förbereder bisatsen och kopplar starkt till ”den” och ”var”.",
+        5:"Här är tricket: ”den” lägger över hälften av sin uppmärksamhet på ”musen”. Så ”vet” modellen vem som var hungrig — utan att någon regel säger det.",
+        6:"”var” binder ihop ”den” och egenskapen ”hungrig”.",
+        7:"”hungrig” — anledningen till hela jakten — kopplar tillbaka till både ”den” och ”Katten”. Sammanhanget avgör vem det rimligen är."
+      };
+      var attSel = 5;
+      var attWordsEl = document.getElementById("attWords");
+      ATT_WORDS.forEach(function(w, i){
+        var b = document.createElement("button");
+        b.className = "att-word"; b.textContent = w;
+        b.addEventListener("click", function(){ attSel = i; drawAttention(); });
+        attWordsEl.appendChild(b);
+      });
+      function drawAttention(){
+        var chips = attWordsEl.children;
+        for(var i = 0; i < chips.length; i++) chips[i].classList.toggle("sel", i === attSel);
+        var bars = document.getElementById("attBars"); bars.innerHTML = "";
+        var weights = ATT[attSel];
+        Object.keys(weights).map(Number).sort(function(a,b){ return weights[b]-weights[a]; }).forEach(function(j){
+          var row = document.createElement("div"); row.className = "att-bar-row";
+          row.innerHTML = "<span>" + ATT_WORDS[j] + "</span><div class='bar'><div style='width:" + Math.round(weights[j]*100) + "%'></div></div><span class='pct'>" + Math.round(weights[j]*100) + "%</span>";
+          bars.appendChild(row);
+        });
+        document.getElementById("attExplain").textContent = ATT_WHY[attSel];
+        var svg = document.getElementById("attSvg");
+        var stage = svg.parentElement.getBoundingClientRect();
+        svg.setAttribute("viewBox", "0 0 " + stage.width + " 64");
+        svg.innerHTML = "";
+        var selRect = chips[attSel].getBoundingClientRect();
+        var sx = selRect.left - stage.left + selRect.width / 2;
+        Object.keys(weights).forEach(function(k){
+          var j = parseInt(k, 10); if(j === attSel) return;
+          var r = chips[j].getBoundingClientRect();
+          var tx = r.left - stage.left + r.width / 2;
+          var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          var midY = 6 + (1 - weights[k]) * 26;
+          path.setAttribute("d", "M " + sx + " 62 Q " + ((sx + tx) / 2) + " " + midY + " " + tx + " 62");
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", getComputedStyle(document.documentElement).getPropertyValue("--accent"));
+          path.setAttribute("stroke-width", (0.6 + weights[k] * 4).toFixed(1));
+          path.setAttribute("stroke-opacity", (0.15 + weights[k] * 0.85).toFixed(2));
+          svg.appendChild(path);
+        });
+      }
+      window.addEventListener("resize", function(){ if(current === 4) drawAttention(); });
+
+      /* ================= PARAMETER CHART (SVG, log scale) ================= */
+      var PARAMS = [
+        { name:"GPT-1", year:2018, b:0.117 },
+        { name:"GPT-2", year:2019, b:1.5 },
+        { name:"GPT-3", year:2020, b:175 },
+        { name:"PaLM", year:2022, b:540 },
+        { name:"Llama 3.1", year:2024, b:405 }
+      ];
+      (function buildChart(){
+        var W = 560, H = 340, L = 56, R = 16, T = 26, B = 40;
+        var pw = W - L - R, ph = H - T - B;
+        var minY = -2, maxY = 3; // log10 of billions: 0.01 .. 1000
+        var minX = 2017.4, maxX = 2024.8;
+        function X(yr){ return L + (yr - minX) / (maxX - minX) * pw; }
+        function Y(b){ return T + (maxY - Math.log10(b)) / (maxY - minY) * ph; }
+        var s = "<svg viewBox='0 0 " + W + " " + H + "' role='img' aria-label='Diagram: modellstorlekar från 0,117 miljarder parametrar 2018 till 540 miljarder 2022, logaritmisk skala'>";
+        var grid = [ [0.01,"0,01"], [0.1,"0,1"], [1,"1"], [10,"10"], [100,"100"], [1000,"1 000"] ];
+        grid.forEach(function(g){
+          var y = Y(g[0]);
+          s += "<line x1='" + L + "' y1='" + y + "' x2='" + (W - R) + "' y2='" + y + "' stroke='var(--line)' stroke-width='1'/>";
+          s += "<text x='" + (L - 8) + "' y='" + (y + 4) + "' text-anchor='end' font-size='11.5' fill='var(--muted)' font-family='IBM Plex Mono,monospace'>" + g[1] + "</text>";
+        });
+        [2018, 2020, 2022, 2024].forEach(function(yr){
+          s += "<text x='" + X(yr) + "' y='" + (H - 14) + "' text-anchor='middle' font-size='11.5' fill='var(--muted)' font-family='IBM Plex Mono,monospace'>" + yr + "</text>";
+        });
+        s += "<text x='" + L + "' y='14' font-size='11.5' fill='var(--muted)' font-family='IBM Plex Mono,monospace'>miljarder parametrar (log-skala)</text>";
+        var pts = PARAMS.map(function(p){ return X(p.year).toFixed(1) + "," + Y(p.b).toFixed(1); }).join(" ");
+        s += "<polyline points='" + pts + "' fill='none' stroke='var(--accent)' stroke-width='2.5' stroke-linejoin='round'/>";
+        PARAMS.forEach(function(p){
+          var x = X(p.year), y = Y(p.b);
+          s += "<circle cx='" + x + "' cy='" + y + "' r='6' fill='var(--accent)' stroke='var(--surface)' stroke-width='2.5'/>";
+          var label = p.b < 1 ? String(p.b).replace(".", ",") : String(Math.round(p.b));
+          var anchor = p.name === "PaLM" ? "end" : "middle";
+          var lx = p.name === "PaLM" ? x - 10 : x;
+          s += "<text x='" + lx + "' y='" + (y - 22) + "' text-anchor='" + anchor + "' font-size='13' font-weight='700' fill='var(--ink)'>" + p.name + "</text>";
+          s += "<text x='" + lx + "' y='" + (y - 8) + "' text-anchor='" + anchor + "' font-size='11.5' fill='var(--muted)' font-family='IBM Plex Mono,monospace'>" + label + " md</text>";
+        });
+        s += "</svg>";
+        document.getElementById("paramChart").innerHTML = s;
+      })();
+
+      /* ================= DIFFUSION ================= */
+      var DW = 56, diffTarget = null, diffNoise = null, diffSeed = 7, diffTimer = null;
+      function mulberry(seed){ var a = seed; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      (function makeTarget(){
+        var c = document.createElement("canvas"); c.width = DW; c.height = DW;
+        var x = c.getContext("2d");
+        var grad = x.createLinearGradient(0, 0, 0, DW);
+        grad.addColorStop(0, "#1d3557"); grad.addColorStop(1, "#457b9d");
+        x.fillStyle = grad; x.fillRect(0, 0, DW, DW);
+        x.fillStyle = "#f4d35e"; x.beginPath(); x.arc(40, 14, 6, 0, Math.PI * 2); x.fill();
+        x.fillStyle = "#e9c46a"; x.beginPath(); x.arc(28, 34, 13, 0, Math.PI * 2); x.fill();
+        x.fillStyle = "#20242a";
+        x.beginPath(); x.arc(23.5, 31, 1.7, 0, Math.PI * 2); x.fill();
+        x.beginPath(); x.arc(32.5, 31, 1.7, 0, Math.PI * 2); x.fill();
+        x.strokeStyle = "#20242a"; x.lineWidth = 1.6;
+        x.beginPath(); x.arc(28, 36, 6, 0.25, Math.PI - 0.25); x.stroke();
+        x.fillStyle = "#e76f51";
+        x.beginPath(); x.moveTo(15, 47); x.lineTo(28, 38); x.lineTo(41, 47); x.closePath(); x.fill();
+        x.fillStyle = "#f1fa8c"; x.fillRect(22, 47, 12, 9);
+        x.fillStyle = "#20242a"; x.fillRect(26.5, 50, 3, 6);
+        diffTarget = x.getImageData(0, 0, DW, DW).data;
+      })();
+      function makeNoise(){
+        var r = mulberry(diffSeed);
+        diffNoise = new Uint8ClampedArray(DW * DW * 4);
+        for(var i = 0; i < diffNoise.length; i += 4){
+          var v = Math.floor(r() * 255);
+          diffNoise[i] = v; diffNoise[i+1] = Math.floor(r() * 255); diffNoise[i+2] = Math.floor(r() * 255); diffNoise[i+3] = 255;
+        }
+      }
+      var dctx = document.getElementById("diffCanvas").getContext("2d");
+      var diffOff = document.createElement("canvas"); diffOff.width = DW; diffOff.height = DW;
+      var diffOffCtx = diffOff.getContext("2d");
+      var DIFF_TEXT = [
+        "Rent brus. Modellen ser ingenting — ännu.",
+        "Första stegen: grova fläckar av ljus och mörker anas. Modellen gissar helheten först.",
+        "Strukturer växer fram — något runt, något som liknar ett tak. Detaljerna är fortfarande drömda.",
+        "Nästan klart: de sista stegen putsar kanter och detaljer. Bilden ”bestäms” gradvis.",
+        "Färdig bild. Samma startbrus ger alltid samma resultat här — i en riktig modell styr prompten vart städningen leder."
+      ];
+      function drawDiffusion(step){
+        var t = step / 20, img = diffOffCtx.createImageData(DW, DW), d = img.data;
+        var r = mulberry(99 + step * 13);
+        var grain = (1 - t) * 46;
+        for(var i = 0; i < d.length; i += 4){
+          for(var ch = 0; ch < 3; ch++){
+            var v = diffNoise[i+ch] * (1 - t) + diffTarget[i+ch] * t + (r() - 0.5) * 2 * grain;
+            d[i+ch] = Math.max(0, Math.min(255, v));
+          }
+          d[i+3] = 255;
+        }
+        diffOffCtx.putImageData(img, 0, 0);
+        dctx.imageSmoothingEnabled = false;
+        dctx.clearRect(0, 0, 224, 224);
+        dctx.drawImage(diffOff, 0, 0, 224, 224);
+        document.getElementById("diffStep").textContent = step;
+        document.getElementById("diffRange").value = step;
+        document.getElementById("diffText").textContent = DIFF_TEXT[step === 0 ? 0 : step < 8 ? 1 : step < 15 ? 2 : step < 20 ? 3 : 4];
+      }
+      makeNoise(); drawDiffusion(0);
+      document.getElementById("diffRange").addEventListener("input", function(){ stopDiff(); drawDiffusion(parseInt(this.value, 10)); });
+      function stopDiff(){ if(diffTimer){ clearInterval(diffTimer); diffTimer = null; document.getElementById("diffPlay").textContent = "▶ Generera bild"; } }
+      document.getElementById("diffPlay").addEventListener("click", function(){
+        if(diffTimer){ stopDiff(); return; }
+        var step = parseInt(document.getElementById("diffRange").value, 10);
+        if(step >= 20) step = 0;
+        this.textContent = "❚❚ Pausa";
+        var btn = this;
+        diffTimer = setInterval(function(){
+          step++;
+          drawDiffusion(step);
+          if(step >= 20){ stopDiff(); btn.textContent = "↺ Generera igen"; }
+        }, reduced ? 30 : 170);
+      });
+      document.getElementById("diffReset").addEventListener("click", function(){
+        stopDiff(); diffSeed += 31; makeNoise(); drawDiffusion(0);
+        document.getElementById("diffPlay").textContent = "▶ Generera bild";
+      });
+
+      /* ================= TOKEN PREDICTOR ================= */
+      var TOK_TREE = {
+        "": [ { w:"havet", l:2.2 }, { w:"månen", l:1.5 }, { w:"en drake", l:0.8 }, { w:"sig själv i spegeln", l:0.2 } ],
+        "havet": [ { w:"som glittrade tyst i mörkret.", l:1.8 }, { w:"och hörde vågorna viska dess namn.", l:1.2 }, { w:"— och plötsligt började det sjunga.", l:0.3 } ],
+        "månen": [ { w:"som lyste som en lampa.", l:1.7 }, { w:"och räknade noggrant dess kratrar.", l:1.1 }, { w:"— den blinkade tillbaka.", l:0.4 } ],
+        "en drake": [ { w:"som genast bad om en kopp te.", l:1.4 }, { w:"som sov tungt på taket.", l:1.3 }, { w:"och blev livrädd för roboten.", l:0.5 } ],
+        "sig själv i spegeln": [ { w:"och vinkade försiktigt tillbaka.", l:1.5 }, { w:"och log för första gången.", l:1.2 }, { w:"— men spegelbilden vinkade först.", l:0.6 } ]
+      };
+      var tokPath = [];
+      function softmax(opts, T){
+        var exps = opts.map(function(o){ return Math.exp(o.l / T); });
+        var sum = exps.reduce(function(a, b){ return a + b; }, 0);
+        return exps.map(function(e){ return e / sum; });
+      }
+      function renderTokens(){
+        var key = tokPath.length ? tokPath[tokPath.length - 1] : "";
+        var opts = TOK_TREE[key];
+        var box = document.getElementById("tokOptions");
+        var note = document.getElementById("tokNote");
+        box.innerHTML = "";
+        if(!opts){
+          note.textContent = "Berättelsen är komplett — två samplingar räckte. En riktig modell gör detta tusentals gånger per svar.";
+          return;
+        }
+        var T = parseFloat(document.getElementById("tokTemp").value);
+        var probs = softmax(opts, T);
+        opts.forEach(function(o, i){
+          var b = document.createElement("button"); b.className = "tok-opt";
+          var pct = Math.round(probs[i] * 100);
+          b.innerHTML = "<span class='w'>" + o.w + "</span><span class='p'>" + pct + "%</span><span class='bar'><span style='display:block;height:100%;background:var(--accent);width:" + pct + "%'></span></span>";
+          b.addEventListener("click", function(){
+            tokPath.push(o.w);
+            var story = document.getElementById("storyBox");
+            story.innerHTML = "Den lilla roboten tittade ut genom fönstret och såg " + tokPath.map(function(p){ return "<span class='picked'>" + p + "</span>"; }).join(" ");
+            renderTokens();
+          });
+          box.appendChild(b);
+        });
+        note.textContent = tokPath.length === 0 ? "Välj en fortsättning — du samplar nu nästa token." : "Bra val. Modellen fortsätter: vad kommer nu?";
+      }
+      document.getElementById("tokTemp").addEventListener("input", function(){
+        document.getElementById("tokTempVal").textContent = "Temperatur " + parseFloat(this.value).toFixed(1);
+        renderTokens();
+      });
+      document.getElementById("tokReset").addEventListener("click", function(){
+        tokPath = [];
+        document.getElementById("storyBox").textContent = "Den lilla roboten tittade ut genom fönstret och såg …";
+        renderTokens();
+      });
+      renderTokens();
+
+      /* ================= MODALITY GRID ================= */
+      var MOD_DETAILS = [
+        "<b>Text &amp; resonemang:</b> GPT-4 (mars 2023) placerade sig runt topp 10 % på ett simulerat amerikanskt advokatprov. Sedan dess har ”reasoning-modeller” blivit standard: de genererar långa interna tankekedjor innan svaret — mer generering, bättre svar.",
+        "<b>Bild:</b> Dagens bildmodeller förenar diffusion med transformrar och förstår layout, text i bild och fotorealistiskt ljus. Gränsen mot foto är i praktiken borta för stillbilder.",
+        "<b>Video:</b> OpenAI:s Sora (feb 2024) visade minutlånga scener med konsekvent fysik. Googles modeller genererar numera klipp med dialog och läppsynk, och gratisnivåer finns för alla med ett Google-konto.",
+        "<b>Ljud &amp; röst:</b> Suno och Udio komponerar hela låtar med sång från en textbeskrivning. Röstmodeller samtalar i realtid — med pauser, skratt och avbrott — på dussintals språk.",
+        "<b>Kod &amp; agenter:</b> Kodmodeller skriver och kör egen kod i sandlådor, rättar sina fel och arbetar mot mål i flera steg. ”Agent” betyder i praktiken: en språkmodell med verktyg, minne och en loop.",
+        "<b>Världar:</b> DeepMinds Genie 3 (2025) genererar navigerbara 3D-världar i realtid — inte förinspelad video utan en värld som svarar på dina handlingar, ruta för ruta."
+      ];
+      var modDetail = document.getElementById("modDetail");
+      document.querySelectorAll(".mod").forEach(function(card){
+        card.addEventListener("click", function(){
+          var i = parseInt(card.getAttribute("data-mod"), 10);
+          if(modDetail.classList.contains("show") && modDetail.getAttribute("data-open") === String(i)){
+            modDetail.classList.remove("show"); return;
+          }
+          modDetail.innerHTML = MOD_DETAILS[i];
+          modDetail.setAttribute("data-open", i);
+          card.after(modDetail);
+          modDetail.classList.add("show");
+        });
+      });
+
+      /* ================= QUIZ ================= */
+      var QUIZ = [
+        { q:"Vad gör en språkmodell, i grunden, när den ”skriver”?", opts:["Letar upp färdiga svar i en databas","Gissar nästa token utifrån sannolikhet, om och om igen","Kopierar meningar den sett förut"], right:1, why:"Precis — generation är upprepad sannolikhetsgissning. Det är därför den kan formulera saker som aldrig skrivits, och därför den ibland hittar på: den gissar det sannolika, inte det sanna." },
+        { q:"Vilket år publicerades transformern — arkitekturen bakom GPT?", opts:["2006","2012","2017"], right:2, why:"2017, i artikeln ”Attention Is All You Need”. T:et i GPT står för Transformer." },
+        { q:"Hur skapar en diffusionsmodell en bild?", opts:["Den klipper ihop bitar av befintliga bilder","Den börjar med brus och tar stegvis bort det, styrd av prompten","Den ritar bilden pixel för pixel från vänster"], right:1, why:"Rätt — som du såg i labbet: brus först, sedan stegvis ”städning” mot en bild som matchar beskrivningen." },
+        { q:"Vad är ett GAN?", opts:["Ett nät som översätter mellan språk","Två nät som tävlar: ett förfalskar, ett försöker avslöja","Ett nät som bara tränas på bilder av djur"], right:1, why:"Just det — generator mot diskriminator, i samma duell som i GAN-labbet. Tävlingen är träningsmetoden." }
+      ];
+      var quizDone = 0, quizRight = 0;
+      var quizWrap = document.getElementById("quizWrap");
+      QUIZ.forEach(function(item, qi){
+        var card = document.createElement("div"); card.className = "quiz-q";
+        var title = document.createElement("b"); title.textContent = (qi + 1) + ". " + item.q; card.appendChild(title);
+        var opts = document.createElement("div"); opts.className = "quiz-opts";
+        item.opts.forEach(function(text, oi){
+          var b = document.createElement("button"); b.className = "quiz-opt"; b.textContent = text;
+          b.addEventListener("click", function(){
+            if(card.getAttribute("data-done")) return;
+            card.setAttribute("data-done", "1");
+            Array.prototype.forEach.call(opts.children, function(x, xi){
+              x.disabled = true;
+              if(xi === item.right) x.classList.add("right");
+            });
+            if(oi === item.right){ quizRight++; } else { b.classList.add("wrong"); }
+            why.classList.add("show");
+            quizDone++;
+            if(quizDone === QUIZ.length){
+              var sc = document.getElementById("quizScore");
+              sc.textContent = "Ditt resultat: " + quizRight + " av " + QUIZ.length + (quizRight === QUIZ.length ? " — full pott. Du har officiellt överlevt hela AI-historien." : quizRight >= 2 ? " — godkänt! Spola tillbaka till labben för resten." : " — en perfekt anledning att dra i tidslinjen och köra resan en gång till.");
+              sc.classList.add("show");
+            }
+          });
+          opts.appendChild(b);
+        });
+        card.appendChild(opts);
+        var why = document.createElement("p"); why.className = "quiz-why"; why.textContent = item.why; card.appendChild(why);
+        quizWrap.appendChild(card);
+      });
+
+      /* ================= FINALE GENERATOR ================= */
+      var FINALE = {
+        hogtidlig: {
+          a:["Det började med en spegel som låtsades lyssna.","Det började med tärningar som räknade ord.","Det började med en fråga: kan en maskin tänka?"],
+          b:["Sedan lärde sig maskinerna att drömma fram ansikten, städa bilder ur brus och gissa sig till poesi.","Sedan växte modellerna tusenfalt — och började överraska till och med sina skapare.","Sedan fick varje ord ögon att se med, och varje brus en bild att bli."],
+          c:["Vad som genereras härnäst avgörs inte av modellerna. Det avgörs av vad vi ber dem om.","Historien om generativ AI är i slutändan en historia om vad människor väljer att skapa.","Nästa kapitel är inte skrivet än. Det är, passande nog, upp till oss att generera det."]
+        },
+        praktisk: {
+          a:["Kom ihåg tre saker: modeller gissar nästa bit, attention ger sammanhang, skala ger överraskningar.","Det du har sett är ingen magi — det är statistik, uppmärksamhet och enorm skala."],
+          b:["Använd verktygen för det de är bra på: utkast, variationer, sammanfattningar och idéer i mängder.","Lita på dem lagom: kontrollera fakta, be om källor och behandla varje svar som ett välskrivet utkast — inte ett facit."],
+          c:["Den som förstår hur det fungerar blir inte lurad av det. Det är hela vinsten med den här presentationen.","Och när nästa genombrott kommer — för det gör det — vet du exakt vilka frågor du ska ställa."]
+        },
+        knasig: {
+          a:["Någonstans i ett datacenter gissar just nu en modell att nästa ord i den här meningen är ”banan”.","ELIZA hade skrattat åt allt detta. Eller ja — hon hade frågat hur det känns."],
+          b:["Vi lärde sand att läsa hela internet, och sanden började skriva tillbaka.","Det tog 75 år, miljarder parametrar och orimligt många grafikkort för att bygga en maskin som ändå gissar fel ibland — precis som vi."],
+          c:["Tack för att du promptade dig igenom historien. Modellen ser fram emot nästa konversation.","Nu: stäng fliken och generera något eget. Det är ändå det allt det här handlar om."]
+        }
+      };
+      var finaleTone = "hogtidlig";
+      document.querySelectorAll(".seg").forEach(function(s){
+        s.addEventListener("click", function(){
+          document.querySelectorAll(".seg").forEach(function(x){ x.classList.remove("sel"); });
+          s.classList.add("sel"); finaleTone = s.getAttribute("data-tone");
+        });
+      });
+      function sampleOf(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+      document.getElementById("finaleBtn").addEventListener("click", function(){
+        var parts = FINALE[finaleTone];
+        var text = sampleOf(parts.a) + " " + sampleOf(parts.b) + " " + sampleOf(parts.c);
+        var out = document.getElementById("finaleOut");
+        if(reduced){ out.textContent = text; return; }
+        var words = text.split(" "); out.textContent = "";
+        var i = 0;
+        var t = setInterval(function(){
+          i++; out.textContent = words.slice(0, i).join(" ");
+          if(i >= words.length) clearInterval(t);
+        }, 55);
+      });
+
+      goTo(0);
+    })();
+    </script>
+  </body>
+</html>
